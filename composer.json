@@ -29,7 +29,7 @@
   "require-dev": {
     "roots/wordpress-no-content": "^7.1",
     "symfony/var-dumper": "^5.4 || ^6.4 || ^7.2",
-    "wp-cli/wp-cli-bundle": "^2.12"
+    "wp-cli/wp-cli-bundle": "^3.0"
   },
   "autoload": {
     "psr-4": {
