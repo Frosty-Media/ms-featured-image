@@ -24,6 +24,6 @@
     "uninstall.php"
   ],
   "devDependencies": {
-    "@wordpress/scripts": "^30.15.0"
+    "@wordpress/scripts": "^37.3.0"
   }
 }
