@@ -5,7 +5,6 @@ updates:
   directory: "/"
   schedule:
     interval: "weekly"
-  target-branch: "develop"
 
 - package-ecosystem: "github-actions"
   directory: "/"
@@ -13,6 +12,6 @@ updates:
     interval: "weekly"
 
 - package-ecosystem: "npm"
-  directory: "/wp-content/plugins/plugin-query-block"
+  directory: "/"
   schedule:
     interval: "weekly"
