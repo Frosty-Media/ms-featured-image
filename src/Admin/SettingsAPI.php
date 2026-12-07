@@ -4,35 +4,50 @@ declare(strict_types=1);
 
 namespace FrostyMedia\MSFeaturedImage\Admin;
 
+use FrostyMedia\MSFeaturedImage\Common;
 use FrostyMedia\MSFeaturedImage\FeaturedImage;
 use FrostyMedia\MSFeaturedImage\WpHooksInterface;
 use function absint;
+use function add_action;
+use function add_query_arg;
+use function add_settings_field;
+use function add_settings_section;
+use function do_settings_sections;
+use function esc_attr;
+use function esc_attr__;
 use function esc_url;
-use function is_numeric;
+use function get_site_option;
+use function is_array;
+use function method_exists;
+use function network_admin_url;
+use function printf;
 use function sprintf;
+use function submit_button;
+use function ucfirst;
+use function wp_create_nonce;
+use function wp_enqueue_media;
+use function wp_get_attachment_image;
+use function wp_kses_post;
+use function wp_parse_args;
 
 /**
- * Class SettingsApi
+ * Class SettingsAPI
  * @package FrostyMedia\MSFeaturedImage\Admin
  */
-class SettingsAPI implements WpHooksInterface
+final class SettingsAPI implements WpHooksInterface
 {
 
-    public const NONCE_KEY = '_msfi_nonce';
+    public const string NONCE_KEY = '_msfi_nonce';
+    public const string FIELD_TEXT = 'text';
+    public const string FIELD_FILE = 'file';
+    private const string CALLBACK_PREFIX = 'callback';
 
-    /** @var string $settings_page_hook */
-    protected string $settings_page_hook;
+    private string $settings_page_hook = '';
 
-    /**
-     * settings sections array
-     * @var array $settings_sections
-     */
+    /** @var array<int, array{id: string, title: string}> $settings_sections */
     private array $settings_sections = [];
 
-    /**
-     * Settings fields array
-     * @var array $settings_fields
-     */
+    /** @var array<string, array<int, array>> $settings_fields */
     private array $settings_fields = [];
 
     /**
@@ -60,12 +75,12 @@ class SettingsAPI implements WpHooksInterface
     }
 
     /**
-     * Enqueue scripts and styles
+     * Enqueue the media library on our settings page.
      * @param string $hook
      */
     public function adminEnqueueScripts(string $hook): void
     {
-        if ($this->getSettingsPageHook() !== $hook) {
+        if ($hook !== $this->getSettingsPageHook()) {
             return;
         }
 
@@ -73,8 +88,8 @@ class SettingsAPI implements WpHooksInterface
     }
 
     /**
-     * Set settings sections
-     * @param array $sections setting sections array
+     * Set settings sections.
+     * @param array $sections
      */
     public function setSections(array $sections): void
     {
@@ -82,8 +97,8 @@ class SettingsAPI implements WpHooksInterface
     }
 
     /**
-     * Add a single section
-     * @param array $section
+     * Add a single section.
+     * @param array{id: string, title: string} $section
      */
     public function addSection(array $section): void
     {
@@ -91,8 +106,8 @@ class SettingsAPI implements WpHooksInterface
     }
 
     /**
-     * Set settings fields
-     * @param array $fields settings fields array
+     * Set settings fields.
+     * @param array $fields
      */
     public function setFields(array $fields): void
     {
@@ -100,223 +115,173 @@ class SettingsAPI implements WpHooksInterface
     }
 
     /**
+     * Add a single field to a section.
      * @param string $section
-     * @param string $field
+     * @param array $field
      */
-    public function addField(string $section, string $field): void
+    public function addField(string $section, array $field): void
     {
-        $defaults = [
+        $this->settings_fields[$section][] = wp_parse_args($field, [
             'name' => '',
             'label' => '',
             'desc' => '',
-            'type' => 'text',
-        ];
-
-        $this->settings_fields[$section][] = wp_parse_args($field, $defaults);
+            'type' => self::FIELD_TEXT,
+        ]);
     }
 
     /**
-     * Initialize and registers the settings sections and fields to WordPress
-     * Usually this should be called at `admin_init` hook.
-     * This function gets the initiated settings sections and fields. Then
-     * registers them to WordPress and ready for use.
+     * Register the settings sections and fields with WordPress.
      */
     public function adminInit(): void
     {
-        // register settings sections
         foreach ($this->settings_sections as $section) {
-            if (get_option($section['id']) === false) {
-                add_option($section['id'], []);
-            }
-
             add_settings_section($section['id'], $section['title'], '__return_false', $section['id']);
         }
 
-        // register settings fields
-        foreach ($this->settings_fields as $section => $field) {
-            foreach ($field as $option) {
-                $type = $option['type'] ?? 'text';
-                $args = [
-                    'id' => $option['name'],
-                    'desc' => $option['desc'] ?? '',
-                    'name' => $option['label'],
-                    'section' => $section,
-                    'size' => $option['size'] ?? null,
-                    'options' => $option['options'] ?? '',
-                    'std' => $option['default'] ?? '',
-                    'sanitize_callback' => $option['sanitize_callback'] ?? '',
-                ];
-
+        foreach ($this->settings_fields as $section => $fields) {
+            foreach ($fields as $option) {
+                $callback = [$this, self::CALLBACK_PREFIX . ucfirst($option['type'] ?? self::FIELD_TEXT)];
+                if (!method_exists($this, $callback[1])) {
+                    $callback = [$this, self::CALLBACK_PREFIX . ucfirst(self::FIELD_TEXT)];
+                }
                 add_settings_field(
                     $section . '[' . $option['name'] . ']',
                     $option['label'],
-                    [$this, 'callback' . ucfirst($type),],
+                    $callback,
                     $section,
                     $section,
-                    $args
+                    [
+                        'id' => $option['name'],
+                        'desc' => $option['desc'] ?? '',
+                        'name' => $option['label'],
+                        'section' => $section,
+                        'size' => $option['size'] ?? 'regular',
+                        'std' => $option['default'] ?? '',
+                    ]
                 );
             }
-        }
-
-        // creates our settings in the options table
-        foreach ($this->settings_sections as $section) {
-            register_setting($section['id'], $section['id'], [$this, 'sanitizeOptions']);
         }
     }
 
     /**
-     * Displays a text field for a settings field
-     * @param array $args settings field args
+     * Displays a text field (with the hidden attachment ID) for a settings field.
+     * @param array $args
      */
     public function callbackText(array $args): void
     {
-        $value = $this->getOption($args['id'], $args['section'], $args['std']);
-        $size = $args['size'] ?? 'regular';
+        $value = $this->getOption($args['id'], $args['section']);
 
-        $html = '';
-
-        if ($args['desc']) {
-            $html .= sprintf('<span class="description">%s</span><br>', $args['desc']);
+        if (!empty($args['desc'])) {
+            printf('<span class="description">%s</span><br>', wp_kses_post($args['desc']));
         }
 
-        $html .= sprintf(
+        printf(
             '<input type="text" class="%1$s-text" id="%2$s[%3$s]" name="%2$s[%3$s][url]" value="%4$s">',
-            $size,
-            $args['section'],
-            $args['id'],
-            $value['url'] ?? ''
+            esc_attr($args['size']),
+            esc_attr($args['section']),
+            esc_attr($args['id']),
+            esc_url($value['url'] ?? '')
         );
-        $html .= sprintf(
+        printf(
             '<input type="hidden" name="%1$s[%2$s][id]" value="%3$s">',
-            $args['section'],
-            $args['id'],
-            $value['id'] ?? ''
+            esc_attr($args['section']),
+            esc_attr($args['id']),
+            esc_attr((string)absint($value['id'] ?? 0))
         );
-
-        echo $html;
     }
 
     /**
-     * Displays a file upload field for a settings field
-     * @param array $args settings field args
+     * Displays a media upload field for a settings field.
+     * @param array $args
      */
     public function callbackFile(array $args): void
     {
-        $value = $this->getOption($args['id'], $args['section'], $args['std']);
+        $value = $this->getOption($args['id'], $args['section']);
         $id = $args['section'] . '[' . $args['id'] . ']';
-        $desc = $args['desc'] ?? null;
+        $desc = $args['desc'] ?? '';
+        $args['desc'] = '';
 
-        if (!is_null($desc)) {
-            $args['desc'] = null;
-        }
-
-        $html = '<div class="alignone clear">';
-        $html .= $this->getTheImage($value['id'] ?? null);
-        $html .= '<div class="alignleft" style="margin-left: 25px">';
-
-        ob_start();
+        echo '<div class="alignone clear">';
+        echo $this->getTheImage(absint($value['id'] ?? 0)); // phpcs:ignore WordPress.Security.EscapeOutput
+        echo '<div class="alignleft" style="margin-left: 25px">';
         $this->callbackText($args);
-        $html .= ob_get_clean();
-
-        $html .= '<input type="button" class="button wpsf-browse" id="' . $id . '_button" value="Browse">';
-        $html .= '<input type="button" class="button wpsf-clear" id="' . $id . '_button_clear" value="Clear">';
-
-        if ($desc) {
-            $html .= sprintf('<br><span class="description">%s</span>', $desc);
+        printf(
+            '<input type="button" class="button wpsf-browse" id="%1$s_button" value="%2$s">',
+            esc_attr($id),
+            esc_attr__('Browse', 'ms-featured-image')
+        );
+        printf(
+            '<input type="button" class="button wpsf-clear" id="%1$s_button_clear" value="%2$s">',
+            esc_attr($id),
+            esc_attr__('Clear', 'ms-featured-image')
+        );
+        if ($desc !== '') {
+            printf('<br><span class="description">%s</span>', wp_kses_post($desc));
         }
-
-        $html .= '</div>';
-        $html .= '</div>';
-
-        echo $html;
+        echo '</div></div>';
     }
 
     /**
-     * Sanitize callback for Settings API
-     * @param array $options
-     * @return array
+     * Get the value of a settings field.
+     * @param string $option Settings field name.
+     * @param string $section The section name this field belongs to.
+     * @return array{url?: string, id?: int}
      */
-    public function sanitizeOptions(array $options): array
+    public function getOption(string $option, string $section): array
     {
-        foreach ($options as $option_slug => $option_value) {
-            foreach ($option_value as $name => $value) {
-                if ($name === 'url') {
-                    $options[$option_slug][$name] = esc_url($value);
-                    continue;
-                }
-                $options[$option_slug][$name] = absint($value);
-            }
-        }
+        $options = get_site_option($section, []);
+        $value = is_array($options) ? ($options[$option] ?? []) : [];
 
-        return $options;
+        return is_array($value) ? $value : [];
     }
 
     /**
-     * Get the value of a settings field
-     * @param string $option settings field name
-     * @param string $section the section name this field belongs to
-     * @param string $default default text if it's not found
-     * @return string
-     */
-    public function getOption(string $option, string $section, string $default = ''): mixed
-    {
-        $options = get_site_option($section);
-
-        return $options[$option] ?? $default;
-    }
-
-    /**
-     * Show the section settings forms
-     * This function displays every section in a different form
+     * Show the section settings forms (one form per section).
      */
     public function showForms(): void
     {
+        $action = add_query_arg(
+            [
+                'page' => FeaturedImage::PLUGIN_SLUG,
+                'action' => FeaturedImage::PLUGIN_SLUG,
+                self::NONCE_KEY => wp_create_nonce(FeaturedImage::PLUGIN_SLUG),
+            ],
+            network_admin_url('settings.php')
+        );
         ?>
         <div class="metabox-holder">
             <div class="postbox">
-                <?php
-                $action = add_query_arg(
-                    [
-                        'page' => FeaturedImage::PLUGIN_SLUG,
-                        'action' => FeaturedImage::PLUGIN_SLUG,
-                        self::NONCE_KEY => wp_create_nonce(FeaturedImage::PLUGIN_SLUG),
-                    ],
-                    network_admin_url('settings.php')
-                );
-                foreach ($this->settings_sections as $form) { ?>
-                    <div id="<?php
-                    echo $form['id']; ?>" class="group inside">
-                        <form method="post" action="<?php
-                        echo esc_url($action); ?>">
-                            <?php
-                            settings_fields($form['id']); ?>
-                            <?php
-                            do_settings_sections($form['id']); ?>
+                <?php foreach ($this->settings_sections as $form) : ?>
+                    <div id="<?php echo esc_attr($form['id']); ?>" class="group inside">
+                        <form method="post" action="<?php echo esc_url($action); ?>">
+                            <?php do_settings_sections($form['id']); ?>
                             <div style="padding-left: 10px">
-                                <?php
-                                submit_button(null, 'primary', FeaturedImage::SUBMIT); ?>
+                                <?php submit_button(null, 'primary', FeaturedImage::SUBMIT); ?>
                             </div>
                         </form>
                     </div>
-                    <?php
-                } ?>
+                <?php endforeach; ?>
             </div>
         </div>
         <?php
     }
 
     /**
-     * @param mixed $image_id
+     * Get the attachment thumbnail (or a placeholder).
+     * @param int $image_id
      * @return string
      */
-    private function getTheImage(mixed $image_id): string
+    private function getTheImage(int $image_id): string
     {
-        if (is_numeric($image_id) && $image_id > 0) {
-            $html = '<div class="alignleft">' . wp_get_attachment_image($image_id, [50, 50]) . '</div>';
-        } else {
-            $html = '<div class="alignleft"><img src="https://placeholdit.com/50/dddddd/999999?text=FM" alt="Placeholder"></div>';
+        $size = FeaturedImageAdmin::COLUMN_IMAGE_SIZE;
+        if ($image_id > 0) {
+            return '<div class="alignleft">' . wp_get_attachment_image($image_id, [$size, $size]) . '</div>';
         }
 
-        return $html;
+        return sprintf(
+            '<div class="alignleft"><img src="%s" alt="%s"></div>',
+            esc_url(Common::getPlaceholderUrl((string)$size)),
+            esc_attr__('Placeholder', 'ms-featured-image')
+        );
     }
 }

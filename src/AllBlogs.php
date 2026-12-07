@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace FrostyMedia\MSFeaturedImage;
 
+use WP_Site;
+use function absint;
+use function array_filter;
 use function array_map;
+use function array_values;
+use function get_blog_option;
+use function get_network;
 use function get_site_option;
+use function get_site_url;
 use function get_sites;
-use function is_array;
+use function is_string;
 use function ucfirst;
 use function wp_parse_args;
 
@@ -19,9 +26,9 @@ trait AllBlogs
 {
 
     /**
-     * Get all blog ids, domains & path of blogs in the current network that are:
-     * @param array $args
-     * @return \WP_Site[].
+     * Get the public, non-archived, non-spam, non-deleted sites in the network.
+     * @param array $args Arguments for `get_sites()`.
+     * @return WP_Site[]
      */
     public function getBlogSites(array $args = []): array
     {
@@ -31,48 +38,64 @@ trait AllBlogs
             'spam' => 0,
             'deleted' => 0,
         ];
+
         return get_sites(wp_parse_args($args, $defaults));
     }
 
     /**
-     * Get all blogs in the network
-     * @param array $ignore_blog_ids The blog ID's to ignore.
-     * @return \WP_Site[]
+     * Get all blogs in the network.
+     * @param array $ignore_blog_ids The blog IDs to ignore.
+     * @return WP_Site[]
      */
     public function getAllBlogs(array $ignore_blog_ids = []): array
     {
-        if (!empty($ignore_blog_ids)) {
-            $args = ['site__not_in' => array_map('absint', $ignore_blog_ids)];
+        $ignore_blog_ids = array_values(array_filter(array_map(absint(...), $ignore_blog_ids)));
+        if ($ignore_blog_ids === []) {
+            return $this->getBlogSites();
         }
 
-        return $this->getBlogSites($args ?? []);
-    }
-
-    public function getNetworkName() {
-        global $current_site;
-
-        $site_name = get_site_option( 'site_name' );
-        if ( ! $site_name ) {
-            $site_name = ucfirst( $current_site->domain );
-        }
-
-        return $site_name;
+        return $this->getBlogSites(['site__not_in' => $ignore_blog_ids]);
     }
 
     /**
-     * Get all blog names.
-     * @link http://wordpress.stackexchange.com/a/5096/9065
-     * @param int $blog_id
-     * @return array
+     * Get the network name.
+     * @return string
      */
-    public function getBlogNames(int $blog_id): array
+    public function getNetworkName(): string
     {
-        global $wpdb;
+        $site_name = get_site_option('site_name');
+        if (is_string($site_name) && $site_name !== '') {
+            return $site_name;
+        }
 
-        $blogs = $wpdb->get_results(
-            "SELECT option_value FROM {$wpdb->get_blog_prefix( $blog_id )}options WHERE option_name = 'blogname'"
-        );
+        return ucfirst((string)get_network()?->domain);
+    }
 
-        return is_array($blogs) ? $blogs : [];
+    /**
+     * Get a blog's name (the `blogname` option).
+     * @param int $blog_id
+     * @return string
+     */
+    public function getBlogName(int $blog_id): string
+    {
+        return (string)get_blog_option($blog_id, 'blogname', '');
+    }
+
+    /**
+     * Get the public data for a site used by the shortcode, block & REST API.
+     * @param WP_Site $site
+     * @param string $size
+     * @return array{blog_id: int, name: string, url: string, image: string}
+     */
+    public function getSiteData(WP_Site $site, string $size = Common::DEFAULT_SIZE): array
+    {
+        $blog_id = (int)$site->blog_id;
+
+        return [
+            'blog_id' => $blog_id,
+            'name' => $this->getBlogName($blog_id),
+            'url' => get_site_url($blog_id),
+            'image' => Common::getSiteFeaturedImage($blog_id, $size, false),
+        ];
     }
 }

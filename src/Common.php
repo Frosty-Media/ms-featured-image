@@ -4,118 +4,96 @@ declare(strict_types=1);
 
 namespace FrostyMedia\MSFeaturedImage;
 
+use function absint;
+use function constant;
+use function get_site_option;
+use function is_array;
+use function rawurlencode;
+use function sprintf;
+use function wp_get_attachment_image;
+use function wp_get_attachment_image_src;
+
 /**
  * Class Common
  * @package FrostyMedia\MSFeaturedImage
  */
-class Common
+final class Common
 {
 
+    public const string OPTION_KEY_PREFIX = 'blog_id_';
+    public const string PLACEHOLDER_URL = 'https://placeholdit.com/%s/dddddd/999999?text=%s';
+    public const string PLACEHOLDER_TEXT = 'FM';
+    public const string DEFAULT_SIZE = 'thumbnail';
+
     /**
-     * Gets the cached transient key value.
-     * @param string $input
+     * Get the option key for a blog.
+     * @param int|string $blog_id
      * @return string
      */
-    public static function getTransientKey(string $input): string
+    public static function getOptionKey(int|string $blog_id): string
     {
-        $len = is_multisite() ? 40 : 45;
-        $key = FeaturedImage::OPTION_NAME . '_';
-        $key .= substr(md5($input), 0, $len - strlen($key));
-
-        return $key;
+        return self::OPTION_KEY_PREFIX . $blog_id;
     }
 
     /**
-     * Function to Convert stdClass Objects to Multidimensional Arrays
-     * @link https://www.if-not-true-then-false.com/?p=454
-     * @param mixed $input
-     * @return array
+     * Get the saved featured image attachment ID for a blog (0 when none).
+     * @param int|string $blog_id
+     * @return int
      */
-    public static function objectToArray($input): array
+    public static function getSiteFeaturedImageId(int|string $blog_id): int
     {
-        if (is_object($input)) {
-            /**
-             * Gets the properties of the given object
-             * with get_object_vars public static function
-             */
-            $input = get_object_vars($input);
-        } elseif (is_array($input)) {
-            /**
-             * Return array converted to object
-             * Using __METHOD__ (Magic constant)
-             * for recursive call
-             */
-            return array_map(__METHOD__, $input);
+        $options = get_site_option(FeaturedImage::OPTION_NAME, []);
+        if (!is_array($options)) {
+            return 0;
         }
 
-        return $input;
-    }
-
-    /**
-     * Retrieves the attachment ID from the file URL.
-     * @link http://pippinsplugins.com/retrieve-attachment-id-from-image-url/
-     * @link http://wordpress.org/support/topic/need-to-get-attachment-id-by-image-url?replies=20
-     * @param string $image_url
-     * @return string
-     */
-    public static function urlToAttachmentID(string $image_url): string
-    {
-        if (empty($image_url)) {
-            return '';
-        }
-
-        $key = self::getTransientKey($image_url);
-
-        if (($attachment = wp_cache_get($key, null)) === false) {
-            global $wpdb;
-
-            $attachment = $wpdb->get_col(
-                $wpdb->prepare(
-                    "SELECT ID FROM $wpdb->posts WHERE guid = '%s'",
-                    esc_url_raw($image_url)
-                )
-            );
-            wp_cache_add($key, $attachment, null);
-        }
-
-        return $attachment[0] ?? '';
+        return absint($options[self::getOptionKey($blog_id)]['id'] ?? 0);
     }
 
     /**
      * Get the attachment image for a specific blog.
      * @param int|string $blog_id
-     * @param string $size Can be any custom image size registered
-     *          defaults to 'thumbnail'
-     *          optional: medium, large, full
-     *          OR array( $size, $size )
-     * @param bool $image Use `wp_get_attachment_image` vs `wp_get_attachment_image_src`
+     * @param string|int[] $size Any registered image size, or an array of width and height.
+     * @param bool $image Return the `<img>` HTML (`wp_get_attachment_image`)
+     *                    vs. the URL (`wp_get_attachment_image_src`).
      * @return string
      */
     public static function getSiteFeaturedImage(
-        int|string $blog_id = '',
-        string $size = 'thumbnail',
+        int|string $blog_id,
+        string|array $size = self::DEFAULT_SIZE,
         bool $image = true
     ): string {
-        $options = get_site_option(FeaturedImage::OPTION_NAME, []);
-        $image_id = $options['blog_id_' . $blog_id]['id'] ?? null;
+        $image_id = self::getSiteFeaturedImageId($blog_id);
+        if ($image_id === 0) {
+            return '';
+        }
 
         if ($image) {
             return wp_get_attachment_image($image_id, $size);
         }
 
-        $image_attributes = wp_get_attachment_image_src($image_id, $size);
-
-        return $image_attributes[0] ?? '';
+        return wp_get_attachment_image_src($image_id, $size)[0] ?? '';
     }
 
     /**
-     * Output the featured image
+     * Output the featured image.
      * @param int|string $blog_id
-     * @param string $size
+     * @param string|int[] $size
      */
-    public static function siteFeaturedImage(int|string $blog_id = '', string $size = 'thumbnail'): void
+    public static function siteFeaturedImage(int|string $blog_id, string|array $size = self::DEFAULT_SIZE): void
     {
-        echo self::getSiteFeaturedImage($blog_id, $size);
+        echo self::getSiteFeaturedImage($blog_id, $size); // phpcs:ignore WordPress.Security.EscapeOutput
+    }
+
+    /**
+     * Build a placeholder image URL.
+     * @param string $dimensions E.g. "50" or "600x400".
+     * @param string $text
+     * @return string
+     */
+    public static function getPlaceholderUrl(string $dimensions, string $text = self::PLACEHOLDER_TEXT): string
+    {
+        return sprintf(self::PLACEHOLDER_URL, $dimensions, rawurlencode($text));
     }
 
     /**
@@ -124,12 +102,12 @@ class Common
      */
     public static function getBaseFile(): string
     {
-        return constant(FeaturedImage::class . '_FILE');
+        return constant(FeaturedImage::FILE_CONSTANT);
     }
 
     /**
-     * Return the plugin settings slug.
-     * @return string.
+     * Return the plugin settings page hook.
+     * @return string
      */
     public static function getSettingsPageHook(): string
     {

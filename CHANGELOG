@@ -4,6 +4,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [4.0.0]
+### Breaking
+- Requires PHP >= 8.4.
+- REST API responses changed: `/sites` and `/blog` now return `blog_id`, `name`, `url` and `image` for each site
+  (instead of raw `WP_Site` objects / `blogname` option rows). `/blog` only returns public, active sites.
+- Removed `Common::getTransientKey()`, `Common::objectToArray()`, `Common::urlToAttachmentID()`,
+  `AllBlogs::getBlogNames()` and the unused `Init` class.
+- The plugin file constant is now `MS_FEATURED_IMAGE_FILE`.
+- The settings page now requires the `manage_network_options` capability.
+### Fixes
+- Saving the network settings now checks the user's capability, and a missing nonce no longer throws a notice.
+- One-time options migration no longer errors on legacy (string) option values.
+- The `/sites/{exclude}` REST route matched whitespace instead of blog IDs.
+- The block now ships `blocks/block.json` in the release zip, and no longer references a missing `view.js`.
+- The block render no longer continues after "No sites found", and no longer emits duplicate `id="sites"`.
+- The block editor preview now shows site names and images; removed debug `console.log` calls.
+- Escaped output in the settings fields, settings forms and views.
+### Updated
+- Code updated to PHP 8.4 (typed class constants, `readonly` promotion, first-class callables, `new` without
+  parentheses), and the PSR-4 autoloader rewritten with strict types.
+- Site names use `get_blog_option()` (cached) instead of a raw `$wpdb` query per site.
+- Legacy option migration uses core's `attachment_url_to_postid()`.
+- Image size is a select control in the block editor.
+- Added PHPCS (WPCS, Slevomat, PHPCompatibility) and a CI workflow for PHPCS and the block build.
+- Uninstall also removes the `ms_featured_image_update` option.
+
 ## [3.3.0]
 ### Fixes
 - Add is archived check on $wpdb get all blogs query.

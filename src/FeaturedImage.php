@@ -8,40 +8,42 @@ use FrostyMedia\MSFeaturedImage\Admin\FeaturedImageAdmin;
 use FrostyMedia\MSFeaturedImage\Admin\SettingsAPI;
 use WP_Screen;
 use function add_action;
-use function defined;
+use function attachment_url_to_postid;
 use function filter_var;
 use function get_site_option;
 use function is_admin;
+use function is_array;
+use function is_string;
+use function is_super_admin;
 use function update_site_option;
+use function wp_doing_ajax;
+use function wp_doing_cron;
 use const FILTER_VALIDATE_BOOLEAN;
 
 /**
  * Class FeaturedImage
  * @package FrostyMedia\MSFeaturedImage
  */
-class FeaturedImage
+final class FeaturedImage
 {
 
-    public const VERSION = '3.4.3';
-    public const OPTION_NAME = 'ms_featured_image';
-    public const PLUGIN_SLUG = 'ms-featured-image';
-    public const SUBMIT = self::PLUGIN_SLUG . '_submit';
+    public const string VERSION = '4.0.0';
+    public const string OPTION_NAME = 'ms_featured_image';
+    public const string OPTION_UPDATE = self::OPTION_NAME . '_update';
+    public const string PLUGIN_SLUG = 'ms-featured-image';
+    public const string SUBMIT = self::PLUGIN_SLUG . '_submit';
+    public const string FILE_CONSTANT = 'MS_FEATURED_IMAGE_FILE';
+
+    private static ?self $instance = null;
 
     /**
-     * Instance of this class.
-     * @var FeaturedImage|null $instance
+     * Return (and on first call, boot) the plugin instance.
+     * @return self
      */
-    protected static ?FeaturedImage $instance = null;
-
-    /**
-     * Return an instance of this class.
-     * @return $this
-     */
-    public static function instance(): FeaturedImage
+    public static function instance(): self
     {
         if (self::$instance === null) {
             self::$instance = new self();
-            self::$instance->includes();
             self::$instance->instantiations();
         }
 
@@ -49,70 +51,60 @@ class FeaturedImage
     }
 
     /**
-     * Include functions file.
-     */
-    private function includes(): void
-    {
-        include_once __DIR__ . '/functions.php';
-        if ($this->isAdmin() && !class_exists(FeaturedImageAdmin::class)) {
-            include_once __DIR__ . '/Admin/FeaturedImageAdmin.php';
-        }
-        if (!class_exists(SettingsAPI::class)) {
-            include_once __DIR__ . '/Admin/SettingsAPI.php';
-        }
-    }
-
-    /**
      * Setup our classes.
      */
     private function instantiations(): void
     {
-        (new Block())->addHooks();
-        (new RestApi())->addHooks();
+        require_once __DIR__ . '/functions.php';
+
+        new Block()->addHooks();
+        new RestApi()->addHooks();
         if ($this->isAdmin()) {
-            (new FeaturedImageAdmin(new SettingsAPI()))->addHooks();
+            new FeaturedImageAdmin(new SettingsAPI())->addHooks();
         } else {
-            (new Shortcode())->addHooks();
+            new Shortcode()->addHooks();
         }
         add_action('current_screen', function (WP_Screen $screen): void {
             if (!$screen->in_admin('network') || !is_super_admin()) {
                 return;
             }
-            $this->update();
-        });
-    }
-
-    private function update(): void
-    {
-        add_action('shutdown', static function (): void {
-            $has_run = get_site_option(self::OPTION_NAME . '_update');
-            if (filter_var($has_run, FILTER_VALIDATE_BOOLEAN) === true) {
-                return;
-            }
-            $options = get_site_option(self::OPTION_NAME, []);
-            if (empty($options)) {
-                update_site_option(self::OPTION_NAME . '_update', 1);
-                return;
-            }
-            foreach ($options as $option => $value) {
-                if (is_array($value)) {
-                    continue;
-                }
-                $image_id = Common::urlToAttachmentID($value);
-                $options[$option]['url'] = $value;
-                $options[$option]['id'] = $image_id;
-            }
-            update_site_option(self::OPTION_NAME, $options);
-            update_site_option(self::OPTION_NAME . '_update', 1);
+            $this->maybeMigrateOptions();
         });
     }
 
     /**
-     * Helper for is_admin function.
+     * Migrate pre-v3.4 options (blog_id_N => url) to the url/id array format, once.
+     */
+    private function maybeMigrateOptions(): void
+    {
+        add_action('shutdown', static function (): void {
+            if (filter_var(get_site_option(self::OPTION_UPDATE), FILTER_VALIDATE_BOOLEAN)) {
+                return;
+            }
+            $options = get_site_option(self::OPTION_NAME, []);
+            if (!is_array($options)) {
+                $options = [];
+            }
+            foreach ($options as $option => $value) {
+                if (!is_string($value)) {
+                    continue;
+                }
+                $options[$option] = [
+                    'url' => $value,
+                    'id' => $value !== '' ? attachment_url_to_postid($value) : 0,
+                ];
+            }
+            update_site_option(self::OPTION_NAME, $options);
+            update_site_option(self::OPTION_UPDATE, 1);
+        });
+    }
+
+    /**
+     * Whether we're in an admin, AJAX or cron context.
      * @return bool
      */
     private function isAdmin(): bool
     {
-        return is_admin() || defined('DOING_AJAX') || defined('DOING_CRON');
+        return is_admin() || wp_doing_ajax() || wp_doing_cron();
     }
 }
