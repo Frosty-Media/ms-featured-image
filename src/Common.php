@@ -54,7 +54,8 @@ final class Common
      * Get the attachment image for a specific blog.
      * @param int|string $blog_id
      * @param string|int[] $size Any registered image size, or an array of width and height.
-     * @param bool $image Return the `<img>` HTML (`wp_get_attachment_image`) vs. the URL (`wp_get_attachment_image_src`).
+     * @param bool $image Return the `<img>` HTML (`wp_get_attachment_image`)
+     *                    vs. the URL (`wp_get_attachment_image_src`).
      * @return string
      */
     public static function getSiteFeaturedImage(

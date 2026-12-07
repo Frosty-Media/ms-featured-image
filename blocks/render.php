@@ -1,5 +1,4 @@
 <?php
-
 /**
  * Server-side render for the Multisite Featured Image block.
  * @see https://github.com/WordPress/gutenberg/blob/trunk/docs/reference-guides/block-api/block-metadata.md#render

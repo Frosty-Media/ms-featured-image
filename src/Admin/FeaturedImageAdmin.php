@@ -307,7 +307,10 @@ final class FeaturedImageAdmin implements WpHooksInterface
                 ),
                 'desc' => sprintf(
                     /* translators: 1: site title, 2: site ID, 3: site URL. */
-                    __('Featured Image for <code title="Site ID: %2$d">%1$s</code>, URL: <code>%3$s</code>', 'ms-featured-image'),
+                    __(
+                        'Featured Image for <code title="Site ID: %2$d">%1$s</code>, URL: <code>%3$s</code>',
+                        'ms-featured-image'
+                    ),
                     esc_html($blogname),
                     $blog_id,
                     esc_html($site->domain . $site->path)

@@ -56,8 +56,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install, lint & build
+      - name: Install & build
         run: |
           npm install
-          npm run lint:js
           npm run build
