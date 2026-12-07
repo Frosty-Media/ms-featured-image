@@ -38,8 +38,7 @@ if (is_readable(__DIR__ . '/vendor/autoload.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
 }
 
-$plugin = PluginFactory::create(FeaturedImage::PLUGIN_SLUG, dirname(__DIR__) . '/ms-featured-image.php');
-
+$plugin = PluginFactory::create(FeaturedImage::PLUGIN_SLUG, __FILE__);
 $plugin
     ->add(new Block())
     ->add(new RestApi());
