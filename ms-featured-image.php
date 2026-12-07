@@ -30,6 +30,7 @@ use FrostyMedia\MSFeaturedImage\RestApi;
 use FrostyMedia\MSFeaturedImage\Shortcode;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
+use YahnisElsts\PluginUpdateChecker\v6\PucFactory;
 
 // Exit if accessed directly.
 defined('ABSPATH') || exit;
@@ -52,6 +53,15 @@ if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
         ->add(new OptionsMigration());
 } else {
     $plugin->add(new Shortcode());
+}
+
+$updateChecker = PucFactory::buildUpdateChecker(
+    'https://github.com/Frosty-Media/ms-featured-image/',
+    __FILE__,
+    $plugin->getSlug()
+);
+if (method_exists($updateChecker->getVcsApi(), 'enableReleaseAssets')) {
+    $updateChecker->getVcsApi()->enableReleaseAssets();
 }
 
 add_action('plugins_loaded', $plugin->initialize(...));
