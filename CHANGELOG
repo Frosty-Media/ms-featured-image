@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [4.0.0]
 ### Breaking
 - Requires PHP >= 8.4.
+- Built on [thefrosty/wp-utilities](https://github.com/thefrosty/wp-utilities) `^4.3`. Install from a release zip
+  (it includes `vendor/`) or run `composer install` when installing from source.
 - REST API responses changed: `/sites` and `/blog` now return `blog_id`, `name`, `url` and `image` for each site
   (instead of raw `WP_Site` objects / `blogname` option rows). `/blog` only returns public, active sites.
-- Removed `Common::getTransientKey()`, `Common::objectToArray()`, `Common::urlToAttachmentID()`,
-  `AllBlogs::getBlogNames()` and the unused `Init` class.
-- The plugin file constant is now `MS_FEATURED_IMAGE_FILE`.
+- Removed `FeaturedImage::instance()`, `Common::getTransientKey()`, `Common::objectToArray()`,
+  `Common::urlToAttachmentID()`, `Common::getBaseFile()`, `Common::getSettingsPageHook()`,
+  `AllBlogs::getBlogNames()`, the `Init` and `Psr4Autoloader` classes, the local `WpHooksInterface`, and the
+  `FrostyMedia\MSFeaturedImage\FeaturedImage_FILE` constant.
+- Hook callbacks are now `protected` (no longer part of the public API).
 - The settings page now requires the `manage_network_options` capability.
 ### Fixes
 - Saving the network settings now checks the user's capability, and a missing nonce no longer throws a notice.
@@ -22,12 +26,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - The block editor preview now shows site names and images; removed debug `console.log` calls.
 - Escaped output in the settings fields, settings forms and views.
 ### Updated
+- The plugin boots through wp-utilities' `PluginFactory` (`src/bootstrap.php`); every hook class is an
+  `AbstractHookProvider`, and the REST API extends `RegisterGetRoute`. Classes load through Composer's autoloader.
+- The one-time options migration moved to `Admin\OptionsMigration` (admin only); `FeaturedImage` only holds constants.
 - Code updated to PHP 8.4 (typed class constants, `readonly` promotion, first-class callables, `new` without
-  parentheses), and the PSR-4 autoloader rewritten with strict types.
+  parentheses).
 - Site names use `get_blog_option()` (cached) instead of a raw `$wpdb` query per site.
 - Legacy option migration uses core's `attachment_url_to_postid()`.
 - Image size is a select control in the block editor.
-- Added PHPCS (WPCS, Slevomat, PHPCompatibility) and a CI workflow for PHPCS and the block build.
+- Disables WordPress.org update checks for this plugin (`DisablePluginUpdateCheck`) and adds an `Update URI` header.
+- Added PHPCS (WPCS, Slevomat, PHPCompatibility) and CI for PHPCS and the block build; CI also builds the release zip
+  and checks it includes `vendor/`.
 - Uninstall also removes the `ms_featured_image_update` option.
 
 ## [3.3.0]

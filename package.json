@@ -24,6 +24,7 @@
     "blocks/render.php",
     "src",
     "views",
+    "vendor",
     "CHANGELOG",
     "index.php",
     "LICENSE",

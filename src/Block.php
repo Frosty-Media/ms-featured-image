@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace FrostyMedia\MSFeaturedImage;
 
-use function add_action;
-use function dirname;
+use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use function register_block_type;
 
 /**
  * Class Block
  * @package FrostyMedia\MSFeaturedImage
  */
-final class Block implements WpHooksInterface
+final class Block extends AbstractHookProvider
 {
 
     public const int MAX_SITES = 100;
@@ -25,14 +24,14 @@ final class Block implements WpHooksInterface
      */
     public function addHooks(): void
     {
-        add_action('init', [$this, 'registerBlock']);
+        $this->addAction('init', [$this, 'registerBlock']);
     }
 
     /**
      * Register block(s) from `blocks/block.json`.
      */
-    public function registerBlock(): void
+    protected function registerBlock(): void
     {
-        register_block_type(dirname(__DIR__) . '/blocks/');
+        register_block_type($this->getPlugin()->getPath('blocks/'));
     }
 }

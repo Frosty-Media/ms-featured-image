@@ -25,7 +25,9 @@
     "sort-packages": true
   },
   "require": {
-    "php": "^8.4"
+    "php": "^8.4",
+    "composer/installers": "~2.0",
+    "thefrosty/wp-utilities": "^4.3"
   },
   "require-dev": {
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0.0",
@@ -39,6 +41,9 @@
     "wp-coding-standards/wpcs": "^3.4"
   },
   "autoload": {
+    "files": [
+      "src/functions.php"
+    ],
     "psr-4": {
       "FrostyMedia\\MSFeaturedImage\\": "src/"
     }

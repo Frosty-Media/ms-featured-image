@@ -6,9 +6,8 @@ namespace FrostyMedia\MSFeaturedImage\Admin;
 
 use FrostyMedia\MSFeaturedImage\Common;
 use FrostyMedia\MSFeaturedImage\FeaturedImage;
-use FrostyMedia\MSFeaturedImage\WpHooksInterface;
+use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use function absint;
-use function add_action;
 use function add_query_arg;
 use function add_settings_field;
 use function add_settings_section;
@@ -34,7 +33,7 @@ use function wp_parse_args;
  * Class SettingsAPI
  * @package FrostyMedia\MSFeaturedImage\Admin
  */
-final class SettingsAPI implements WpHooksInterface
+final class SettingsAPI extends AbstractHookProvider
 {
 
     public const string NONCE_KEY = '_msfi_nonce';
@@ -55,7 +54,7 @@ final class SettingsAPI implements WpHooksInterface
      */
     public function addHooks(): void
     {
-        add_action('admin_enqueue_scripts', [$this, 'adminEnqueueScripts']);
+        $this->addAction('admin_enqueue_scripts', [$this, 'adminEnqueueScripts']);
     }
 
     /**
@@ -78,7 +77,7 @@ final class SettingsAPI implements WpHooksInterface
      * Enqueue the media library on our settings page.
      * @param string $hook
      */
-    public function adminEnqueueScripts(string $hook): void
+    protected function adminEnqueueScripts(string $hook): void
     {
         if ($hook !== $this->getSettingsPageHook()) {
             return;
