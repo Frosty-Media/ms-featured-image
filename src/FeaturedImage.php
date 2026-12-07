@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace FrostyMedia\MSFeaturedImage;
 
 /**
- * Plugin-wide constants. Bootstrapping lives in `src/bootstrap.php`.
+ * Plugin-wide constants.
  * @package FrostyMedia\MSFeaturedImage
  */
 final class FeaturedImage

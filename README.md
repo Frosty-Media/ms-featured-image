@@ -1,10 +1,10 @@
 # Multisite Featured Image
 
 * Contributors: [thefrosty](https://github.com/thefrosty)
-* Tags: plugin, wordpress, multisite, multisite-network, featured-image 
+* Tags: multisite, multisite-network, featured-image 
 * Requires at least: 6.8
 * Requires PHP: 8.4
-* Tested up to: 6.9.0
+* Tested up to: 7.2.0
 * Stable tag: master
 * Donate link: [PayPal](https://www.paypal.me/AustinPassy)
 * License: GPLv2 or later
@@ -15,8 +15,6 @@ Adds a featured image to each site in a WordPress Multisite Network.
 ## Description
 
 This plugin can only be Network Activated.
-
-To stay up to date with this plugin, I suggest installing [GitHub Updater](https://github.com/afragen/github-updater)
  
 ## Example Usage
 
@@ -33,7 +31,7 @@ attribute as a comma separated list.
 ```
 
 #### Via a function
-Get the featured image of a specific site in the network. By default it returns the `<img>` HTML; pass `false` as
+Get the featured image of a specific site in the network. By default, it returns the `<img>` HTML; pass `false` as
 the third argument to get the image URL instead.
 
 ```php

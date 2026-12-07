@@ -6,6 +6,8 @@
  * Version: 4.0.0
  * Author: Austin Passy
  * Author URI: https://austin.passy.co
+ * Requires at least: 6.8
+ * Requires PHP: 8.4
  * Text Domain: ms-featured-image
  * License: GPL-2.0+
  * License URI: https://www.gnu.org/licenses/gpl-2.0.txt
@@ -14,47 +16,43 @@
  * Update URI: https://github.com/Frosty-Media/ms-featured-image
  * GitHub Branch: master
  * Release Asset: true
- * Requires at least: 6.8
- * Requires PHP: 8.4
  */
 
 // phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols -- plugin bootstrap.
 declare(strict_types=1);
 
+use FrostyMedia\MSFeaturedImage\Admin\FeaturedImageAdmin;
+use FrostyMedia\MSFeaturedImage\Admin\OptionsMigration;
+use FrostyMedia\MSFeaturedImage\Admin\SettingsAPI;
+use FrostyMedia\MSFeaturedImage\Block;
+use FrostyMedia\MSFeaturedImage\FeaturedImage;
+use FrostyMedia\MSFeaturedImage\RestApi;
+use FrostyMedia\MSFeaturedImage\Shortcode;
+use TheFrosty\WpUtilities\Plugin\PluginFactory;
+use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
+
 // Exit if accessed directly.
 defined('ABSPATH') || exit;
-
-// Keep this file parsable on older PHP so the version notice can be shown; PHP 8.4 code lives in src/.
-if (PHP_VERSION_ID < 80400) {
-    if (defined('WP_CLI') && WP_CLI) {
-        WP_CLI::warning(_ms_featured_image_php_version_text());
-    }
-    add_action('network_admin_notices', '_ms_featured_image_php_version_error');
-    return;
-}
 
 if (is_readable(__DIR__ . '/vendor/autoload.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
 }
 
-require_once __DIR__ . '/src/bootstrap.php';
+$plugin = PluginFactory::create(FeaturedImage::PLUGIN_SLUG, dirname(__DIR__) . '/ms-featured-image.php');
 
-/**
- * Admin notice for incompatible versions of PHP.
- */
-function _ms_featured_image_php_version_error(): void
-{
-    printf('<div class="notice notice-error"><p>%s</p></div>', _ms_featured_image_php_version_text());
+$plugin
+    ->add(new Block())
+    ->add(new RestApi());
+
+if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
+    $settings_api = new SettingsAPI();
+    $plugin
+        ->add(new DisablePluginUpdateCheck())
+        ->add($settings_api)
+        ->add(new FeaturedImageAdmin($settings_api))
+        ->add(new OptionsMigration());
+} else {
+    $plugin->add(new Shortcode());
 }
 
-/**
- * String describing the minimum PHP version.
- * @return string
- */
-function _ms_featured_image_php_version_text(): string
-{
-    return esc_html__(
-        'Multisite Featured Image requires PHP 8.4 or higher. Please upgrade PHP to use this plugin.',
-        'ms-featured-image'
-    );
-}
+add_action('plugins_loaded', $plugin->initialize(...));
