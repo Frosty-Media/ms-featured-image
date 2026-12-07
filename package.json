@@ -1,6 +1,6 @@
 {
   "name": "ms-featured-image",
-  "version": "4.1.0",
+  "version": "4.0.0",
   "private": true,
   "description": "Adds a featured image to each site in a WordPress Multisite Network.",
   "license": "GPL-2.0-or-later",
