@@ -3,7 +3,7 @@
 * Contributors: [thefrosty](https://github.com/thefrosty)
 * Tags: plugin, wordpress, multisite, multisite-network, featured-image 
 * Requires at least: 6.8
-* Requires PHP: 8.0
+* Requires PHP: 8.4
 * Tested up to: 6.9.0
 * Stable tag: master
 * Donate link: [PayPal](https://www.paypal.me/AustinPassy)
@@ -20,8 +20,12 @@ To stay up to date with this plugin, I suggest installing [GitHub Updater](https
  
 ## Example Usage
 
+#### Via the block
+Add the **Multisite Featured Image** block to any post or page. Choose the number of columns, the image size and
+whether to show a placeholder for sites without a featured image.
+
 #### Via a shortcode
-This will get **all** sites in the network, except the ID's passed to the `ignore-blog-ids`
+This will get **all** sites in the network, except the IDs passed to the `ignore-blog-ids`
 attribute as a comma separated list.
 
 ```
@@ -29,42 +33,40 @@ attribute as a comma separated list.
 ```
 
 #### Via a function
-This will get the featured image of a specific site in the network. It excepts three
-parameters and return the URL (string):
-```php
-namespace FrostyMedia\MSFeaturedImage;
- 
-/**
- * Get the attachment image for a specific blog.
- *
- * @param int $blog_id
- * @param string $size Can be any custom image size registered
- *          defaults to 'thumbnail'
- *          optional: medium, large, full
- *          OR array( $size, $size )
- * @param bool $image Use `wp_get_attachment_image` vs `wp_get_attachment_image_src`
- *
- * @return string
- */
-function get_site_featured_image( int $blog_id, $size = 'thumbnail', $image = true ): string {
-    return Common::getSiteFeaturedImage( $blog_id, $size, $image );
-}
-```
+Get the featured image of a specific site in the network. By default it returns the `<img>` HTML; pass `false` as
+the third argument to get the image URL instead.
 
-**Use the function:**
 ```php
 use function FrostyMedia\MSFeaturedImage\get_site_featured_image;
- 
-$current_site_id = get_current_site()->id;
-$featured_image = get_site_featured_image( $current_site_id, 'thumbnail' );
-echo '<img src="' . esc_url( $featured_image ) . '">';
+
+$url = get_site_featured_image(get_current_blog_id(), 'thumbnail', false);
+if ($url !== '') {
+    printf('<img src="%s" alt="">', esc_url($url));
+}
 ```
 
 **Or use the method directly:**
 ```php
 use FrostyMedia\MSFeaturedImage\Common;
- 
-$current_site_id = get_current_site()->id;
-$featured_image = Common::getSiteFeaturedImage( $current_site_id, 'thumbnail' );
-echo '<img src="' . esc_url( $featured_image ) . '">';
+
+echo Common::getSiteFeaturedImage(get_current_blog_id(), 'medium');
+```
+
+#### Via the REST API
+Both endpoints accept an optional `size` (`thumbnail`, `medium`, `large` or `full`) and return
+`blog_id`, `name`, `url` and `image` for each public site.
+
+- `GET /wp-json/ms-featured-image/v1/sites?exclude=1,2` (or `/sites/1,2`)
+- `GET /wp-json/ms-featured-image/v1/blog/2` (or `/blog?blog_id=2`)
+
+## Filters
+
+- `ms_featured_image_wrapper_classes` — the column classes used by the shortcode and block.
+- `ms_featured_image_placeholder_image` — the placeholder `<img>` HTML on the Network Sites screen.
+
+## Development
+
+```
+composer install && composer phpcs
+npm install && npm run build
 ```

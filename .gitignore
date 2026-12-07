@@ -40,3 +40,7 @@ Desktop.ini
 .svn
 publish
 .idea
+
+# Tooling output
+phpcs-report.xml
+.phpunit.cache

@@ -12,10 +12,13 @@ use function register_block_type;
  * Class Block
  * @package FrostyMedia\MSFeaturedImage
  */
-class Block implements WpHooksInterface
+final class Block implements WpHooksInterface
 {
 
-    use AllBlogs;
+    public const int MAX_SITES = 100;
+    public const int DEFAULT_COLUMNS = 3;
+    public const string DEFAULT_SIZE = 'medium';
+    public const string PLACEHOLDER_SIZE = '600x400';
 
     /**
      * Add class hooks.
@@ -26,7 +29,7 @@ class Block implements WpHooksInterface
     }
 
     /**
-     * Register block(s).
+     * Register block(s) from `blocks/block.json`.
      */
     public function registerBlock(): void
     {
