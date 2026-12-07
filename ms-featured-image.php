@@ -57,8 +57,7 @@ function _ms_featured_image_php_version_error(): void
 function _ms_featured_image_php_version_text(): string
 {
     return esc_html__(
-        'Multisite Featured Image plugin error: Your version of PHP is too old to run this plugin. ' .
-        'You must be running PHP 8.4 or higher.',
+        'Multisite Featured Image requires PHP 8.4 or higher. Please upgrade PHP to use this plugin.',
         'ms-featured-image'
     );
 }
