@@ -45,11 +45,22 @@ jobs:
         run: cs2pr ./phpcs-report.xml
 
   build-block:
-    name: Build block
+    name: Build block & plugin zip
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+        env:
+          COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install production Composer dependencies
+        run: composer update --no-dev --optimize-autoloader --no-interaction
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -60,3 +71,11 @@ jobs:
         run: |
           npm install
           npm run build
+          npm run plugin-zip
+
+      - name: Verify plugin zip contents
+        run: |
+          unzip -l ms-featured-image.zip > zip-contents.txt
+          for file in ms-featured-image.php vendor/autoload.php src/bootstrap.php blocks/block.json build/index.js; do
+            grep -q " ms-featured-image/${file}$\| ${file}$" zip-contents.txt || { echo "Missing ${file}"; cat zip-contents.txt; exit 1; }
+          done

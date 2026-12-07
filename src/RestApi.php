@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace FrostyMedia\MSFeaturedImage;
 
+use TheFrosty\WpUtilities\RestApi\Http\RegisterGetRoute;
 use WP_Error;
 use WP_Http;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
 use WP_Site;
-use function add_action;
 use function array_map;
 use function esc_html__;
 use function explode;
@@ -19,14 +19,13 @@ use function in_array;
 use function is_multisite;
 use function is_numeric;
 use function is_string;
-use function register_rest_route;
 use function rest_ensure_response;
 
 /**
  * Class RestApi
  * @package FrostyMedia\MSFeaturedImage
  */
-final class RestApi implements WpHooksInterface
+final class RestApi extends RegisterGetRoute
 {
 
     use AllBlogs;
@@ -38,17 +37,10 @@ final class RestApi implements WpHooksInterface
     public const array IMAGE_SIZES = ['thumbnail', 'medium', 'large', 'full'];
 
     /**
-     * Add class hooks.
+     * Register REST API routes (on `rest_api_init`, via RouteService::addHooks()).
+     * @param WP_REST_Server $server
      */
-    public function addHooks(): void
-    {
-        add_action('rest_api_init', [$this, 'registerRestRoutes']);
-    }
-
-    /**
-     * Register REST API routes.
-     */
-    public function registerRestRoutes(): void
+    public function initializeRoute(WP_REST_Server $server): void
     {
         $size = [
             'description' => esc_html__('Image size to return.', 'ms-featured-image'),
@@ -57,9 +49,7 @@ final class RestApi implements WpHooksInterface
             'default' => Common::DEFAULT_SIZE,
         ];
         $args = [
-            'methods' => WP_REST_Server::READABLE,
-            'callback' => [$this, 'getSites'],
-            'permission_callback' => '__return_true',
+            self::ARG_PERMISSION_CALLBACK => '__return_true',
             'args' => [
                 self::PARAM_EXCLUDE => [
                     'description' => esc_html__('Comma separated blog IDs to ignore.', 'ms-featured-image'),
@@ -71,14 +61,17 @@ final class RestApi implements WpHooksInterface
         ];
 
         // /ms-featured-image/v1/sites/?exclude=1,2
-        register_rest_route(self::NAMESPACE, '/sites', $args);
+        $this->registerRoute(self::NAMESPACE, '/sites', [$this, 'getSites'], $args);
         // /ms-featured-image/v1/sites/1,2
-        register_rest_route(self::NAMESPACE, '/sites/(?P<' . self::PARAM_EXCLUDE . '>[\d,]+)', $args);
+        $this->registerRoute(
+            self::NAMESPACE,
+            '/sites/(?P<' . self::PARAM_EXCLUDE . '>[\d,]+)',
+            [$this, 'getSites'],
+            $args
+        );
 
         $args = [
-            'methods' => WP_REST_Server::READABLE,
-            'callback' => [$this, 'getBlog'],
-            'permission_callback' => '__return_true',
+            self::ARG_PERMISSION_CALLBACK => '__return_true',
             'args' => [
                 self::PARAM_BLOG_ID => [
                     'description' => esc_html__('Blog ID.', 'ms-featured-image'),
@@ -91,9 +84,14 @@ final class RestApi implements WpHooksInterface
         ];
 
         // /ms-featured-image/v1/blog/?blog_id=1
-        register_rest_route(self::NAMESPACE, '/blog', $args);
+        $this->registerRoute(self::NAMESPACE, '/blog', [$this, 'getBlog'], $args);
         // /ms-featured-image/v1/blog/1
-        register_rest_route(self::NAMESPACE, '/blog/(?P<' . self::PARAM_BLOG_ID . '>\d+)', $args);
+        $this->registerRoute(
+            self::NAMESPACE,
+            '/blog/(?P<' . self::PARAM_BLOG_ID . '>\d+)',
+            [$this, 'getBlog'],
+            $args
+        );
     }
 
     /**

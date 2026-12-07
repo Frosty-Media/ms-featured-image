@@ -7,17 +7,13 @@ namespace FrostyMedia\MSFeaturedImage\Admin;
 use FrostyMedia\MSFeaturedImage\AllBlogs;
 use FrostyMedia\MSFeaturedImage\Common;
 use FrostyMedia\MSFeaturedImage\FeaturedImage;
-use FrostyMedia\MSFeaturedImage\WpHooksInterface;
+use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use WP_Http;
 use function __;
 use function absint;
-use function add_action;
-use function add_filter;
 use function add_query_arg;
 use function add_submenu_page;
-use function apply_filters;
 use function current_user_can;
-use function dirname;
 use function esc_attr;
 use function esc_attr__;
 use function esc_html;
@@ -29,7 +25,6 @@ use function get_current_screen;
 use function get_site_option;
 use function is_array;
 use function network_admin_url;
-use function plugins_url;
 use function sanitize_text_field;
 use function sprintf;
 use function str_replace;
@@ -48,7 +43,7 @@ use function wp_verify_nonce;
  * Class FeaturedImageAdmin
  * @package FrostyMedia\MSFeaturedImage\Admin
  */
-final class FeaturedImageAdmin implements WpHooksInterface
+final class FeaturedImageAdmin extends AbstractHookProvider
 {
 
     use AllBlogs;
@@ -63,13 +58,12 @@ final class FeaturedImageAdmin implements WpHooksInterface
     private ?string $plugin_screen_hook_suffix = null;
 
     /**
-     * Initialize the plugin by loading admin scripts & styles and adding a settings page and menu.
-     * @param SettingsAPI $settings_api
+     * FeaturedImageAdmin constructor.
+     * @param SettingsAPI $settings_api Registered with the plugin separately, so its own hooks are added there.
      */
     public function __construct(private readonly SettingsAPI $settings_api)
     {
         $this->settings_api->setSettingsPageHook(FeaturedImage::PLUGIN_SLUG);
-        $this->settings_api->addHooks();
     }
 
     /**
@@ -77,12 +71,12 @@ final class FeaturedImageAdmin implements WpHooksInterface
      */
     public function addHooks(): void
     {
-        add_action('admin_enqueue_scripts', [$this, 'enqueueAdminScripts']);
-        add_action('admin_enqueue_scripts', [$this, 'enqueueSitesScreenStyle']);
-        add_action('network_admin_menu', [$this, 'addPluginAdminMenu']);
-        add_action('load-' . $this->settings_api->getSettingsPageHook(), [$this, 'saveNetworkSettings'], 10, 0);
-        add_filter('wpmu_blogs_columns', [$this, 'featuredImageColumn']);
-        add_action('manage_sites_custom_column', [$this, 'featuredImageCustomColumn'], 10, 2);
+        $this->addAction('admin_enqueue_scripts', [$this, 'enqueueAdminScripts']);
+        $this->addAction('admin_enqueue_scripts', [$this, 'enqueueSitesScreenStyle']);
+        $this->addAction('network_admin_menu', [$this, 'addPluginAdminMenu']);
+        $this->addAction('load-' . $this->settings_api->getSettingsPageHook(), [$this, 'saveNetworkSettings'], 10, 0);
+        $this->addFilter('wpmu_blogs_columns', [$this, 'featuredImageColumn']);
+        $this->addAction('manage_sites_custom_column', [$this, 'featuredImageCustomColumn'], 10, 2);
     }
 
     /**
@@ -96,7 +90,7 @@ final class FeaturedImageAdmin implements WpHooksInterface
     /**
      * Register and enqueue admin-specific scripts on the settings page.
      */
-    public function enqueueAdminScripts(): void
+    protected function enqueueAdminScripts(): void
     {
         if ($this->plugin_screen_hook_suffix === null) {
             return;
@@ -108,13 +102,13 @@ final class FeaturedImageAdmin implements WpHooksInterface
 
         wp_enqueue_style(
             self::HANDLE_ADMIN,
-            plugins_url('assets/css/admin.css', Common::getBaseFile()),
+            $this->getPlugin()->getUrl('assets/css/admin.css'),
             [],
             FeaturedImage::VERSION
         );
         wp_enqueue_script(
             self::HANDLE_ADMIN,
-            plugins_url('assets/js/admin.js', Common::getBaseFile()),
+            $this->getPlugin()->getUrl('assets/js/admin.js'),
             ['jquery'],
             FeaturedImage::VERSION,
             ['in_footer' => true]
@@ -124,7 +118,7 @@ final class FeaturedImageAdmin implements WpHooksInterface
     /**
      * Register the network admin settings page.
      */
-    public function addPluginAdminMenu(): void
+    protected function addPluginAdminMenu(): void
     {
         $hook = add_submenu_page(
             'settings.php',
@@ -146,13 +140,13 @@ final class FeaturedImageAdmin implements WpHooksInterface
      */
     public function settingsCallback(): void
     {
-        include dirname(__DIR__, 2) . '/views/admin.php';
+        include $this->getPlugin()->getPath('views/admin.php');
     }
 
     /**
      * Save the settings.
      */
-    public function saveNetworkSettings(): void
+    protected function saveNetworkSettings(): void
     {
         // phpcs:disable SlevomatCodingStandard.Variables.DisallowSuperGlobalVariable
         if (!isset($_POST[FeaturedImage::SUBMIT]) || empty($_POST[FeaturedImage::OPTION_NAME])) {
@@ -202,7 +196,7 @@ final class FeaturedImageAdmin implements WpHooksInterface
      * Size the image column on the Network Sites screen.
      * @param string $hook_suffix The current admin page.
      */
-    public function enqueueSitesScreenStyle(string $hook_suffix): void
+    protected function enqueueSitesScreenStyle(string $hook_suffix): void
     {
         if ($hook_suffix !== self::SITES_SCREEN) {
             return;
@@ -221,7 +215,7 @@ final class FeaturedImageAdmin implements WpHooksInterface
      * @param mixed $columns
      * @return array
      */
-    public function featuredImageColumn(mixed $columns): array
+    protected function featuredImageColumn(mixed $columns): array
     {
         if (!is_array($columns)) {
             $columns = [];
@@ -243,7 +237,7 @@ final class FeaturedImageAdmin implements WpHooksInterface
      * @param string $column_name
      * @param mixed $blog_id
      */
-    public function featuredImageCustomColumn(string $column_name, mixed $blog_id): void
+    protected function featuredImageCustomColumn(string $column_name, mixed $blog_id): void
     {
         if ($column_name !== self::COLUMN_NAME) {
             return;
@@ -256,7 +250,7 @@ final class FeaturedImageAdmin implements WpHooksInterface
         }
 
         // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- filterable HTML.
-        echo apply_filters(
+        echo $this->applyFilters(
             'ms_featured_image_placeholder_image',
             sprintf(
                 '<img src="%s" alt="%s">',

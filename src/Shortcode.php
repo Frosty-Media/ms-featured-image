@@ -4,20 +4,18 @@ declare(strict_types=1);
 
 namespace FrostyMedia\MSFeaturedImage;
 
+use TheFrosty\WpUtilities\Plugin\AbstractHookProvider;
 use WP_Site;
 use function absint;
-use function add_action;
 use function add_shortcode;
 use function array_filter;
 use function array_map;
 use function defined;
-use function dirname;
 use function explode;
 use function is_array;
 use function is_numeric;
 use function ob_get_clean;
 use function ob_start;
-use function plugins_url;
 use function shortcode_atts;
 use function wp_enqueue_style;
 use function wp_register_style;
@@ -26,7 +24,7 @@ use function wp_register_style;
  * Class Shortcode
  * @package FrostyMedia\MSFeaturedImage
  */
-final class Shortcode implements WpHooksInterface
+final class Shortcode extends AbstractHookProvider
 {
 
     use AllBlogs;
@@ -41,14 +39,14 @@ final class Shortcode implements WpHooksInterface
      */
     public function addHooks(): void
     {
-        add_action('init', [$this, 'addShortcode']);
-        add_action('wp_enqueue_scripts', [$this, 'registerStyles']);
+        $this->addAction('init', [$this, 'addShortcode']);
+        $this->addAction('wp_enqueue_scripts', [$this, 'registerStyles']);
     }
 
     /**
      * Add the shortcode.
      */
-    public function addShortcode(): void
+    protected function addShortcode(): void
     {
         add_shortcode(self::SHORTCODE_SLUG, [$this, 'allSitesShortcode']);
     }
@@ -56,11 +54,11 @@ final class Shortcode implements WpHooksInterface
     /**
      * Register shortcode styles.
      */
-    public function registerStyles(): void
+    protected function registerStyles(): void
     {
         wp_register_style(
             FeaturedImage::PLUGIN_SLUG,
-            plugins_url('assets/css/sites.css', Common::getBaseFile()),
+            $this->getPlugin()->getUrl('assets/css/sites.css'),
             [],
             FeaturedImage::VERSION
         );
@@ -88,7 +86,7 @@ final class Shortcode implements WpHooksInterface
         );
 
         ob_start();
-        include dirname(__DIR__) . '/views/shortcode.php';
+        include $this->getPlugin()->getPath('views/shortcode.php');
 
         return (string)ob_get_clean();
     }

@@ -70,3 +70,10 @@ Both endpoints accept an optional `size` (`thumbnail`, `medium`, `large` or `ful
 composer install && composer phpcs
 npm install && npm run build
 ```
+
+The plugin depends on [thefrosty/wp-utilities](https://github.com/thefrosty/wp-utilities), so run `composer install`
+when installing from source. Release zips already include the `vendor/` directory.
+
+```
+npm run plugin-zip
+```

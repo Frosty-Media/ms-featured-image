@@ -15,6 +15,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+        env:
+          COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install production Composer dependencies
+        run: composer update --no-dev --optimize-autoloader --no-interaction
+
       - name: Setup Node
         uses: actions/setup-node@v7
         with:

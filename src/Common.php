@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace FrostyMedia\MSFeaturedImage;
 
 use function absint;
-use function constant;
 use function get_site_option;
 use function is_array;
 use function rawurlencode;
@@ -94,23 +93,5 @@ final class Common
     public static function getPlaceholderUrl(string $dimensions, string $text = self::PLACEHOLDER_TEXT): string
     {
         return sprintf(self::PLACEHOLDER_URL, $dimensions, rawurlencode($text));
-    }
-
-    /**
-     * Return the plugin file path.
-     * @return string
-     */
-    public static function getBaseFile(): string
-    {
-        return constant(FeaturedImage::FILE_CONSTANT);
-    }
-
-    /**
-     * Return the plugin settings page hook.
-     * @return string
-     */
-    public static function getSettingsPageHook(): string
-    {
-        return 'settings_page_' . FeaturedImage::PLUGIN_SLUG;
     }
 }

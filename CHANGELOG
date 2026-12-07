@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [4.1.0]
+### Updated
+- Built on [thefrosty/wp-utilities](https://github.com/thefrosty/wp-utilities) `^4.3`: the plugin boots through
+  `PluginFactory` (`src/bootstrap.php`), and every hook class is an `AbstractHookProvider` registered with the plugin.
+- The REST API extends wp-utilities' `RegisterGetRoute`.
+- Replaced the bundled PSR-4 autoloader and `WpHooksInterface` with Composer's autoloader and wp-utilities'.
+- The one-time options migration moved to `Admin\OptionsMigration` (admin only); `FeaturedImage` now only holds constants.
+- Plugin paths and URLs come from the plugin object, replacing `Common::getBaseFile()`.
+- Disables WordPress.org update checks for this plugin (`DisablePluginUpdateCheck`) and adds an `Update URI` header.
+- Hook callbacks are now `protected` (no longer part of the public API).
+- Release zip now includes the production `vendor/` directory; CI builds and checks the zip on every PR.
+### Removed
+- `FeaturedImage::instance()`, `Common::getBaseFile()`, `Common::getSettingsPageHook()` and the
+  `MS_FEATURED_IMAGE_FILE` constant.
+
 ## [4.0.0]
 ### Breaking
 - Requires PHP >= 8.4.

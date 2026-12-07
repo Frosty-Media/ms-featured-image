@@ -3,7 +3,7 @@
  * Plugin Name: Multisite Featured Image
  * Plugin URI: https://frosty.media/plugins/multisite-featured-image/
  * Description: Adds a featured image to each site in a WordPress Multisite Network.
- * Version: 4.0.0
+ * Version: 4.1.0
  * Author: Austin Passy
  * Author URI: https://austin.passy.co
  * Text Domain: ms-featured-image
@@ -11,20 +11,20 @@
  * License URI: https://www.gnu.org/licenses/gpl-2.0.txt
  * Network: true
  * GitHub Plugin URI: https://github.com/Frosty-Media/ms-featured-image
+ * Update URI: https://github.com/Frosty-Media/ms-featured-image
  * GitHub Branch: master
  * Release Asset: true
  * Requires at least: 6.8
  * Requires PHP: 8.4
  */
 
+// phpcs:disable PSR1.Files.SideEffects.FoundWithSymbols -- plugin bootstrap.
 declare(strict_types=1);
-
-use FrostyMedia\MSFeaturedImage\FeaturedImage;
-use FrostyMedia\MSFeaturedImage\Psr4Autoloader;
 
 // Exit if accessed directly.
 defined('ABSPATH') || exit;
 
+// Keep this file parsable on older PHP so the version notice can be shown; PHP 8.4 code lives in src/.
 if (PHP_VERSION_ID < 80400) {
     if (defined('WP_CLI') && WP_CLI) {
         WP_CLI::warning(_ms_featured_image_php_version_text());
@@ -33,14 +33,11 @@ if (PHP_VERSION_ID < 80400) {
     return;
 }
 
-require_once __DIR__ . '/src/Psr4Autoloader.php';
+if (is_readable(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
 
-// Keep this file parsable on older PHP so the version notice above can be shown.
-(new Psr4Autoloader())->addNamespace('FrostyMedia\MSFeaturedImage', __DIR__ . '/src')->register();
-
-define(FeaturedImage::FILE_CONSTANT, __FILE__);
-
-add_action('plugins_loaded', [FeaturedImage::class, 'instance']);
+require_once __DIR__ . '/src/bootstrap.php';
 
 /**
  * Admin notice for incompatible versions of PHP.
