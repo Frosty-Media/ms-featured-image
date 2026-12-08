@@ -7,6 +7,7 @@
     <file>src</file>
     <file>views</file>
     <file>blocks/render.php</file>
+    <file>blocks/index.asset.php</file>
     <file>ms-featured-image.php</file>
     <file>uninstall.php</file>
     <!-- Exclude the tests directory. -->

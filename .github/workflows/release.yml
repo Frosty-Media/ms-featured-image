@@ -26,19 +26,8 @@ jobs:
       - name: Install production Composer dependencies
         run: composer update --no-dev --optimize-autoloader --no-interaction
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Run npm install
-        run: |
-          npm install
-
-      - name: Create Artifact
-        run: |
-          npm run build
-          npm run plugin-zip
+      - name: Build plugin zip
+        run: bash bin/build-zip.sh
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7

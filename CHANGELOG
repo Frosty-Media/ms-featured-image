@@ -34,6 +34,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Site names use `get_blog_option()` (cached) instead of a raw `$wpdb` query per site.
 - Legacy option migration uses core's `attachment_url_to_postid()`.
 - Image size is a select control in the block editor.
+- The block has no build step: plain JS (`blocks/index.js`) and CSS (`blocks/style.css`), so Composer installs
+  from GitHub include everything the block needs. npm is no longer used.
+- Replaced the two global copies of the Bootstrap 3 grid with one small stylesheet scoped to
+  `.ms-featured-image-sites` and built on CSS grid, shared by the block and the shortcode. The block's `columns`
+  setting now applies on the front end.
+- The shortcode accepts a `columns` attribute (1–6, default 3).
+- The default `ms_featured_image_wrapper_classes` is now `ms-featured-image-sites__item` (was Bootstrap `col-*`).
+- Release and CI zips are built by `bin/build-zip.sh`.
 - Disables WordPress.org update checks for this plugin (`DisablePluginUpdateCheck`) and adds an `Update URI` header.
 - Added PHPCS (WPCS, Slevomat, PHPCompatibility) and CI for PHPCS and the block build; CI also builds the release zip
   and checks it includes `vendor/`.

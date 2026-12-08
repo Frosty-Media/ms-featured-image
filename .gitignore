@@ -1,7 +1,6 @@
 # Build and Release Folders
 bin-debug/
 bin-release/
-build/
 bower_components/
 data/
 node_modules/
@@ -10,7 +9,6 @@ tests/clover.xml
 vendor/
 wordpress/
 composer.lock
-package-lock.json
 
 !data/.gitkeep
 
@@ -44,3 +42,6 @@ publish
 # Tooling output
 phpcs-report.xml
 .phpunit.cache
+
+# Plugin zip from bin/build-zip.sh
+/ms-featured-image.zip

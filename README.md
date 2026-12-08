@@ -24,10 +24,10 @@ whether to show a placeholder for sites without a featured image.
 
 #### Via a shortcode
 This will get **all** sites in the network, except the IDs passed to the `ignore-blog-ids`
-attribute as a comma separated list.
+attribute as a comma separated list. `columns` sets the number of columns on wide screens (1–6, default 3).
 
 ```
-[multisite-featured-image ignore-blog-ids="1,3,5"]
+[multisite-featured-image ignore-blog-ids="1,3,5" columns="4"]
 ```
 
 #### Via a function
@@ -59,19 +59,29 @@ Both endpoints accept an optional `size` (`thumbnail`, `medium`, `large` or `ful
 
 ## Filters
 
-- `ms_featured_image_wrapper_classes` — the column classes used by the shortcode and block.
+- `ms_featured_image_wrapper_classes` — the CSS classes on each site in the shortcode and block grid
+  (default `ms-featured-image-sites__item`).
 - `ms_featured_image_placeholder_image` — the placeholder `<img>` HTML on the Network Sites screen.
+
+## Installation
+
+- **Release zip:** download `ms-featured-image.zip` from the latest GitHub release; it includes `vendor/`.
+- **Composer:** add the repository, then require the package (it installs to `wp-content/plugins` via
+  `composer/installers`):
+  ```json
+  "repositories": [{"type": "vcs", "url": "https://github.com/Frosty-Media/ms-featured-image"}]
+  ```
+  ```
+  composer require frosty-media/ms-featured-image
+  ```
 
 ## Development
 
+The block has no build step: `blocks/index.js` is plain JavaScript using WordPress' `wp.*` scripts, and
+`blocks/style.css` is plain CSS. If you use another `wp.*` package in `index.js`, add its handle to
+`blocks/index.asset.php`.
+
 ```
 composer install && composer phpcs
-npm install && npm run build
-```
-
-The plugin depends on [thefrosty/wp-utilities](https://github.com/thefrosty/wp-utilities), so run `composer install`
-when installing from source. Release zips already include the `vendor/` directory.
-
-```
-npm run plugin-zip
+composer install --no-dev --optimize-autoloader && bin/build-zip.sh
 ```

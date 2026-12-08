@@ -5,7 +5,7 @@
   "version": "4.0.0",
   "title": "Multisite Featured Image",
   "category": "widgets",
-  "icon": "multisite",
+  "icon": "admin-multisite",
   "description": "Displays a grid of the sites in the network with their featured images.",
   "example": {},
   "attributes": {
@@ -36,8 +36,7 @@
     ]
   },
   "textdomain": "ms-featured-image",
-  "editorScript": "file:../build/index.js",
-  "editorStyle": "file:../build/index.css",
-  "style": "file:../build/style-index.css",
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
   "render": "file:./render.php"
 }
