@@ -11,14 +11,15 @@ use function add_shortcode;
 use function array_filter;
 use function array_map;
 use function defined;
+use function esc_attr;
 use function explode;
 use function is_array;
 use function is_numeric;
 use function ob_get_clean;
 use function ob_start;
 use function shortcode_atts;
+use function sprintf;
 use function wp_enqueue_style;
-use function wp_register_style;
 
 /**
  * Class Shortcode
@@ -31,6 +32,7 @@ final class Shortcode extends AbstractHookProvider
 
     public const string IGNORE_BLOG_ID = 'ignore-blog-id';
     public const string IGNORE_BLOG_IDS = 'ignore-blog-ids';
+    public const string COLUMNS = 'columns';
     public const string SHORTCODE_SLUG = 'multisite-featured-image';
     public const string IMAGE_SIZE = 'full';
 
@@ -40,7 +42,6 @@ final class Shortcode extends AbstractHookProvider
     public function addHooks(): void
     {
         $this->addAction('init', [$this, 'addShortcode']);
-        $this->addAction('wp_enqueue_scripts', [$this, 'registerStyles']);
     }
 
     /**
@@ -49,19 +50,6 @@ final class Shortcode extends AbstractHookProvider
     protected function addShortcode(): void
     {
         add_shortcode(self::SHORTCODE_SLUG, [$this, 'allSitesShortcode']);
-    }
-
-    /**
-     * Register shortcode styles.
-     */
-    protected function registerStyles(): void
-    {
-        wp_register_style(
-            FeaturedImage::PLUGIN_SLUG,
-            $this->getPlugin()->getUrl('assets/css/sites.css'),
-            [],
-            FeaturedImage::VERSION
-        );
     }
 
     /**
@@ -76,17 +64,24 @@ final class Shortcode extends AbstractHookProvider
         $atts = shortcode_atts([
             self::IGNORE_BLOG_ID => $site_id,
             self::IGNORE_BLOG_IDS => '',
+            self::COLUMNS => Common::DEFAULT_COLUMNS,
         ], is_array($atts) ? $atts : [], self::SHORTCODE_SLUG);
 
-        wp_enqueue_style(FeaturedImage::PLUGIN_SLUG);
+        wp_enqueue_style(Block::getStyleHandle());
 
         $sites = array_map(
             fn(WP_Site $site): array => $this->getSiteData($site, self::IMAGE_SIZE),
             $this->getAllBlogs($this->getIgnoredBlogIds($atts))
         );
 
+        $section_attributes = sprintf(
+            'class="%s" id="sites" style="%s"',
+            esc_attr(Common::SITES_CLASS),
+            esc_attr(Common::getGridStyle(absint($atts[self::COLUMNS])))
+        );
+
         ob_start();
-        include $this->getPlugin()->getPath('views/shortcode.php');
+        include $this->getPlugin()->getPath('views/sites.php');
 
         return (string)ob_get_clean();
     }

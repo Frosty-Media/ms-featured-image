@@ -36,8 +36,7 @@
     ]
   },
   "textdomain": "ms-featured-image",
-  "editorScript": "file:../build/index.js",
-  "editorStyle": "file:../build/index.css",
-  "style": "file:../build/style-index.css",
+  "editorScript": "file:./index.js",
+  "style": "file:./style.css",
   "render": "file:./render.php"
 }

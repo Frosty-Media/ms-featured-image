@@ -44,8 +44,8 @@ jobs:
         if: ${{ always() && steps.phpcs.outcome == 'failure' }}
         run: cs2pr ./phpcs-report.xml
 
-  build-block:
-    name: Build block & plugin zip
+  build-zip:
+    name: Build plugin zip
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,20 +62,15 @@ jobs:
       - name: Install production Composer dependencies
         run: composer update --no-dev --optimize-autoloader --no-interaction
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
+      - name: Check block script syntax
+        run: node --check blocks/index.js
 
-      - name: Install & build
-        run: |
-          npm install
-          npm run build
-          npm run plugin-zip
+      - name: Build plugin zip
+        run: bash bin/build-zip.sh
 
       - name: Verify plugin zip contents
         run: |
           unzip -l ms-featured-image.zip > zip-contents.txt
-          for file in ms-featured-image.php vendor/autoload.php blocks/block.json build/index.js; do
-            grep -q " ms-featured-image/${file}$\| ${file}$" zip-contents.txt || { echo "Missing ${file}"; cat zip-contents.txt; exit 1; }
+          for file in ms-featured-image.php vendor/autoload.php blocks/block.json blocks/index.js blocks/index.asset.php blocks/style.css; do
+            grep -q " ms-featured-image/${file}$" zip-contents.txt || { echo "Missing ${file}"; cat zip-contents.txt; exit 1; }
           done

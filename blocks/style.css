@@ -1,0 +1,40 @@
+/**
+ * Multisite Featured Image: site grid.
+ * Used by the block (front end and editor) and the [multisite-featured-image] shortcode.
+ * Column counts come from the --ms-featured-image-columns(-sm) custom properties set inline.
+ */
+.ms-featured-image-sites {
+	--ms-featured-image-gap: 1.5rem;
+}
+
+.ms-featured-image-sites__grid {
+	display: grid;
+	gap: var(--ms-featured-image-gap);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 600px) {
+	.ms-featured-image-sites__grid {
+		grid-template-columns: repeat(var(--ms-featured-image-columns-sm, 2), minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 960px) {
+	.ms-featured-image-sites__grid {
+		grid-template-columns: repeat(var(--ms-featured-image-columns, 3), minmax(0, 1fr));
+	}
+}
+
+.ms-featured-image-sites figure {
+	margin: 0;
+}
+
+.ms-featured-image-sites figcaption {
+	margin-bottom: 0.5rem;
+}
+
+.ms-featured-image-sites img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
