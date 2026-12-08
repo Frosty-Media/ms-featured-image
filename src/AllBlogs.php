@@ -45,16 +45,17 @@ trait AllBlogs
     /**
      * Get all blogs in the network.
      * @param array $ignore_blog_ids The blog IDs to ignore.
+     * @param array $args Additional arguments for `get_sites()`.
      * @return WP_Site[]
      */
-    public function getAllBlogs(array $ignore_blog_ids = []): array
+    public function getAllBlogs(array $ignore_blog_ids = [], array $args = []): array
     {
         $ignore_blog_ids = array_values(array_filter(array_map(absint(...), $ignore_blog_ids)));
-        if ($ignore_blog_ids === []) {
-            return $this->getBlogSites();
+        if ($ignore_blog_ids !== []) {
+            $args['site__not_in'] = $ignore_blog_ids;
         }
 
-        return $this->getBlogSites(['site__not_in' => $ignore_blog_ids]);
+        return $this->getBlogSites($args);
     }
 
     /**

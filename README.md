@@ -19,8 +19,9 @@ This plugin can only be Network Activated.
 ## Example Usage
 
 #### Via the block
-Add the **Multisite Featured Image** block to any post or page. Choose the number of columns, the image size and
-whether to show a placeholder for sites without a featured image.
+Add the **Multisite Featured Image** block to any post or page. Choose the number of columns, the image size,
+whether to show a placeholder for sites without a featured image, and which sites to show (**Sites to show** panel;
+unchecked sites are saved as the `ignoreBlogIds` attribute).
 
 #### Via a shortcode
 This will get **all** sites in the network, except the IDs passed to the `ignore-blog-ids`

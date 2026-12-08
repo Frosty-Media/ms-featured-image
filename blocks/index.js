@@ -12,7 +12,7 @@
 	const { registerBlockType, getBlockType } = wp.blocks;
 	const { createElement: el, Fragment, useEffect, useState } = wp.element;
 	const { InspectorControls, useBlockProps } = wp.blockEditor;
-	const { Notice, PanelBody, RangeControl, SelectControl, Spinner, ToggleControl } = wp.components;
+	const { CheckboxControl, Notice, PanelBody, RangeControl, SelectControl, Spinner, ToggleControl } = wp.components;
 	const { __ } = wp.i18n;
 	const { addQueryArgs } = wp.url;
 
@@ -69,6 +69,36 @@
 	}
 
 	/**
+	 * Checkbox per site; unchecked sites are saved to `ignoreBlogIds`.
+	 *
+	 * @param {Object}   props
+	 * @param {Array}    props.sites         All sites from the REST API.
+	 * @param {number[]} props.ignoreBlogIds Hidden blog IDs.
+	 * @param {Function} props.onChange      Receives the new list of hidden blog IDs.
+	 * @return {Object} Element.
+	 */
+	function SiteToggles( { sites, ignoreBlogIds, onChange } ) {
+		if ( sites.length === 0 ) {
+			return el( 'p', null, __( 'No sites found in the multisite network.', TEXT_DOMAIN ) );
+		}
+
+		return sites.map( ( site ) =>
+			el( CheckboxControl, {
+				key: site.blog_id,
+				label: site.name || site.url,
+				help: site.url,
+				checked: ! ignoreBlogIds.includes( site.blog_id ),
+				onChange: ( show ) =>
+					onChange(
+						show
+							? ignoreBlogIds.filter( ( id ) => id !== site.blog_id )
+							: [ ...ignoreBlogIds, site.blog_id ]
+					),
+			} )
+		);
+	}
+
+	/**
 	 * One site in the grid (mirrors views/sites.php).
 	 *
 	 * @param {Object}  props
@@ -101,7 +131,9 @@
 	 */
 	function Edit( { attributes, setAttributes } ) {
 		const { columns, size, showPlaceholder } = attributes;
+		const ignoreBlogIds = attributes.ignoreBlogIds ?? [];
 		const { sites, error, loading } = useSites( size );
+		const visibleSites = sites.filter( ( site ) => ! ignoreBlogIds.includes( site.blog_id ) );
 		const blockProps = useBlockProps( {
 			className: SITES_CLASS,
 			style: {
@@ -134,13 +166,24 @@
 					checked: showPlaceholder,
 					onChange: ( value ) => setAttributes( { showPlaceholder: value } ),
 				} )
+			),
+			el(
+				PanelBody,
+				{ title: __( 'Sites to show', TEXT_DOMAIN ), initialOpen: false },
+				loading
+					? el( Spinner )
+					: el( SiteToggles, {
+						sites,
+						ignoreBlogIds,
+						onChange: ( ids ) => setAttributes( { ignoreBlogIds: ids } ),
+					} )
 			)
 		);
 
 		let content;
 		if ( loading ) {
 			content = el( Spinner );
-		} else if ( error || sites.length === 0 ) {
+		} else if ( error || visibleSites.length === 0 ) {
 			content = el(
 				Notice,
 				{ status: 'warning', isDismissible: false },
@@ -154,7 +197,7 @@
 				el(
 					'div',
 					{ className: `${ SITES_CLASS }__grid` },
-					sites.map( ( site ) => el( SiteItem, { key: site.blog_id, site, showPlaceholder } ) )
+					visibleSites.map( ( site ) => el( SiteItem, { key: site.blog_id, site, showPlaceholder } ) )
 				)
 			);
 		}
