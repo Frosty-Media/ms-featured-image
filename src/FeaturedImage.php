@@ -11,7 +11,7 @@ namespace FrostyMedia\MSFeaturedImage;
 final class FeaturedImage
 {
 
-    public const string VERSION = '4.0.0';
+    public const string VERSION = '4.1.0';
     public const string OPTION_NAME = 'ms_featured_image';
     public const string OPTION_UPDATE = self::OPTION_NAME . '_update';
     public const string PLUGIN_SLUG = 'ms-featured-image';
