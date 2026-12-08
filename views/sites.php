@@ -27,7 +27,9 @@ $item_class = Common::getItemClass();
                     </figcaption>
                     <?php if ($site['image'] !== '') : ?>
                         <a href="<?php echo esc_url($site['url']); ?>">
-                            <img src="<?php echo esc_url($site['image']); ?>" alt="<?php echo esc_attr($site['name']); ?>">
+                            <img
+                                src="<?php echo esc_url($site['image']); ?>"
+                                alt="<?php echo esc_attr($site['name']); ?>">
                         </a>
                     <?php endif; ?>
                 </figure>
