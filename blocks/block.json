@@ -26,6 +26,13 @@
     "showPlaceholder": {
       "type": "boolean",
       "default": true
+    },
+    "ignoreBlogIds": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "default": []
     }
   },
   "supports": {

@@ -15,12 +15,13 @@ use FrostyMedia\MSFeaturedImage\RestApi;
 $attributes ??= [];
 $columns = Common::clampColumns((int)($attributes['columns'] ?? Common::DEFAULT_COLUMNS));
 $show_placeholder = (bool)($attributes['showPlaceholder'] ?? true);
+$ignore_blog_ids = (array)($attributes['ignoreBlogIds'] ?? []);
 $size = in_array($attributes['size'] ?? null, RestApi::IMAGE_SIZES, true) ? $attributes['size'] : Block::DEFAULT_SIZE;
 
 $all_blogs = new class {
     use AllBlogs;
 };
-$blogs = $all_blogs->getBlogSites(['number' => Block::MAX_SITES]);
+$blogs = $all_blogs->getAllBlogs($ignore_blog_ids, ['number' => Block::MAX_SITES]);
 
 if ($blogs === []) {
     printf(
