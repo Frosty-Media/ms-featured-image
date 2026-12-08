@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [4.1.0]
+### Added
+- The block has a **Sites to show** panel to hide sites (saved as `ignoreBlogIds`), like the shortcode's
+  `ignore-blog-ids`. `AllBlogs::getAllBlogs()` accepts extra `get_sites()` arguments.
+
 ## [4.0.0]
 ### Breaking
 - Requires PHP >= 8.4.
@@ -40,8 +45,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   `.ms-featured-image-sites` and built on CSS grid, shared by the block and the shortcode. The block's `columns`
   setting now applies on the front end.
 - The shortcode accepts a `columns` attribute (1–6, default 3).
-- The block has a **Sites to show** panel to hide sites (saved as `ignoreBlogIds`), like the shortcode's
-  `ignore-blog-ids`.
 - The default `ms_featured_image_wrapper_classes` is now `ms-featured-image-sites__item` (was Bootstrap `col-*`).
 - Release and CI zips are built by `bin/build-zip.sh`.
 - Disables WordPress.org update checks for this plugin (`DisablePluginUpdateCheck`) and adds an `Update URI` header.

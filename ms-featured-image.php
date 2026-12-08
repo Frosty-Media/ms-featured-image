@@ -3,7 +3,7 @@
  * Plugin Name: Multisite Featured Image
  * Plugin URI: https://frosty.media/plugins/multisite-featured-image/
  * Description: Adds a featured image to each site in a WordPress Multisite Network.
- * Version: 4.0.0
+ * Version: 4.1.0
  * Author: Austin Passy
  * Author URI: https://austin.passy.co
  * Requires at least: 6.8
