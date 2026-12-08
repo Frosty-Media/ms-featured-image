@@ -27,7 +27,7 @@
   "require": {
     "php": "^8.4",
     "composer/installers": "~2.0",
-    "thefrosty/wp-utilities": "^4.3"
+    "thefrosty/wp-utilities": "^4.4"
   },
   "require-dev": {
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0.0",
