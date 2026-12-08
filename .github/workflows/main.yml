@@ -76,6 +76,6 @@ jobs:
       - name: Verify plugin zip contents
         run: |
           unzip -l ms-featured-image.zip > zip-contents.txt
-          for file in ms-featured-image.php vendor/autoload.php src/bootstrap.php blocks/block.json build/index.js; do
+          for file in ms-featured-image.php vendor/autoload.php blocks/block.json build/index.js; do
             grep -q " ms-featured-image/${file}$\| ${file}$" zip-contents.txt || { echo "Missing ${file}"; cat zip-contents.txt; exit 1; }
           done

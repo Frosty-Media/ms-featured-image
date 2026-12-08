@@ -30,6 +30,7 @@ use FrostyMedia\MSFeaturedImage\RestApi;
 use FrostyMedia\MSFeaturedImage\Shortcode;
 use TheFrosty\WpUtilities\Plugin\PluginFactory;
 use TheFrosty\WpUtilities\WpAdmin\DisablePluginUpdateCheck;
+use TheFrosty\WpUtilities\WpAdmin\GitHubUpdateChecker;
 
 // Exit if accessed directly.
 defined('ABSPATH') || exit;
@@ -47,6 +48,7 @@ if (is_admin() || wp_doing_ajax() || wp_doing_cron()) {
     $settings_api = new SettingsAPI();
     $plugin
         ->add(new DisablePluginUpdateCheck())
+        ->add(new GitHubUpdateChecker(FeaturedImage::GITHUB_REPOSITORY))
         ->add($settings_api)
         ->add(new FeaturedImageAdmin($settings_api))
         ->add(new OptionsMigration());
