@@ -74,19 +74,6 @@ final class SettingsAPI extends AbstractHookProvider
     }
 
     /**
-     * Enqueue the media library on our settings page.
-     * @param string $hook
-     */
-    protected function adminEnqueueScripts(string $hook): void
-    {
-        if ($hook !== $this->getSettingsPageHook()) {
-            return;
-        }
-
-        wp_enqueue_media();
-    }
-
-    /**
      * Set settings sections.
      * @param array $sections
      */
@@ -263,6 +250,19 @@ final class SettingsAPI extends AbstractHookProvider
             </div>
         </div>
         <?php
+    }
+
+    /**
+     * Enqueue the media library on our settings page.
+     * @param string $hook
+     */
+    protected function adminEnqueueScripts(string $hook): void
+    {
+        if ($hook !== $this->getSettingsPageHook()) {
+            return;
+        }
+
+        wp_enqueue_media();
     }
 
     /**
