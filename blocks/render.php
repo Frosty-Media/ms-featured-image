@@ -41,6 +41,7 @@ foreach ($blogs as $blog) {
     $sites[] = $site;
 }
 
+// phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- Read by the included views/sites.php.
 $section_attributes = get_block_wrapper_attributes([
     'class' => Common::SITES_CLASS,
     'style' => Common::getGridStyle($columns),

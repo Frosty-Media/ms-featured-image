@@ -88,6 +88,14 @@ final class FeaturedImageAdmin extends AbstractHookProvider
     }
 
     /**
+     * Render the settings page for this plugin.
+     */
+    public function settingsCallback(): void
+    {
+        include $this->getPlugin()->getPath('views/admin.php');
+    }
+
+    /**
      * Register and enqueue admin-specific scripts on the settings page.
      */
     protected function enqueueAdminScripts(): void
@@ -133,14 +141,6 @@ final class FeaturedImageAdmin extends AbstractHookProvider
         $this->settings_api->setSections($this->getSettingsSections());
         $this->settings_api->setFields($this->getSettingsFields());
         $this->settings_api->adminInit();
-    }
-
-    /**
-     * Render the settings page for this plugin.
-     */
-    public function settingsCallback(): void
-    {
-        include $this->getPlugin()->getPath('views/admin.php');
     }
 
     /**

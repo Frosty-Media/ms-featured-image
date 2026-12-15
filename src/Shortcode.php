@@ -45,14 +45,6 @@ final class Shortcode extends AbstractHookProvider
     }
 
     /**
-     * Add the shortcode.
-     */
-    protected function addShortcode(): void
-    {
-        add_shortcode(self::SHORTCODE_SLUG, [$this, 'allSitesShortcode']);
-    }
-
-    /**
      * Render all sites in the network.
      * @param array|string $atts Shortcode attributes (an empty string when none are passed).
      * @return string
@@ -69,11 +61,13 @@ final class Shortcode extends AbstractHookProvider
 
         wp_enqueue_style(Block::getStyleHandle());
 
+        // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- Read by the included views/sites.php.
         $sites = array_map(
             fn(WP_Site $site): array => $this->getSiteData($site, self::IMAGE_SIZE),
             $this->getAllBlogs($this->getIgnoredBlogIds($atts))
         );
 
+        // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- Read by the included views/sites.php.
         $section_attributes = sprintf(
             'class="%s" id="sites" style="%s"',
             esc_attr(Common::SITES_CLASS),
@@ -84,6 +78,14 @@ final class Shortcode extends AbstractHookProvider
         include $this->getPlugin()->getPath('views/sites.php');
 
         return (string)ob_get_clean();
+    }
+
+    /**
+     * Add the shortcode.
+     */
+    protected function addShortcode(): void
+    {
+        add_shortcode(self::SHORTCODE_SLUG, [$this, 'allSitesShortcode']);
     }
 
     /**
