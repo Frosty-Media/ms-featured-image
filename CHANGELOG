@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [4.1.2]
+### Fixes
+- Accessibility: each image field on the settings page has a label that names its site, and its Browse and Clear
+  buttons are described by the site too.
+- Accessibility: the image and the name of each site in the block and shortcode no longer read as two links to the same
+  place.
+
 ## [4.1.1]
 ### Updated
 - Requires [thefrosty/wp-utilities](https://github.com/thefrosty/wp-utilities) `^4.4`.
