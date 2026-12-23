@@ -14,7 +14,6 @@ use function absint;
 use function add_query_arg;
 use function add_submenu_page;
 use function current_user_can;
-use function esc_attr;
 use function esc_attr__;
 use function esc_html;
 use function esc_html__;
@@ -288,16 +287,16 @@ final class FeaturedImageAdmin extends AbstractHookProvider
             $fields[] = [
                 'name' => Common::getOptionKey($blog_id),
                 'label' => sprintf(
-                    '<span title="%s">%s</span>',
-                    esc_attr(
+                    '%s <span class="screen-reader-text">%s</span>',
+                    esc_html__('Featured Image', 'ms-featured-image'),
+                    esc_html(
                         sprintf(
                             /* translators: 1: site title, 2: site ID. */
-                            __('Featured Image for site titled “%1$s” with site ID “%2$d”', 'ms-featured-image'),
+                            __('for the site “%1$s” (ID %2$d)', 'ms-featured-image'),
                             $blogname,
                             $blog_id
                         )
-                    ),
-                    esc_html__('Featured Image', 'ms-featured-image')
+                    )
                 ),
                 'desc' => sprintf(
                     /* translators: 1: site title, 2: site ID, 3: site URL. */
