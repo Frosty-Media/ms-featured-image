@@ -139,6 +139,7 @@ final class SettingsAPI extends AbstractHookProvider
                     [
                         'id' => $option['name'],
                         'desc' => $option['desc'] ?? '',
+                        'label_for' => $section . '[' . $option['name'] . ']',
                         'name' => $option['label'],
                         'section' => $section,
                         'size' => $option['size'] ?? 'regular',
@@ -192,17 +193,17 @@ final class SettingsAPI extends AbstractHookProvider
         echo '<div class="alignleft" style="margin-left: 25px">';
         $this->callbackText($args);
         printf(
-            '<input type="button" class="button wpsf-browse" id="%1$s_button" value="%2$s">',
+            '<input type="button" class="button wpsf-browse" id="%1$s_button" value="%2$s" aria-describedby="%1$s_desc">',
             esc_attr($id),
             esc_attr__('Browse', 'ms-featured-image')
         );
         printf(
-            '<input type="button" class="button wpsf-clear" id="%1$s_button_clear" value="%2$s">',
+            '<input type="button" class="button wpsf-clear" id="%1$s_button_clear" value="%2$s" aria-describedby="%1$s_desc">',
             esc_attr($id),
             esc_attr__('Clear', 'ms-featured-image')
         );
         if ($desc !== '') {
-            printf('<br><span class="description">%s</span>', wp_kses_post($desc));
+            printf('<br><span class="description" id="%s_desc">%s</span>', esc_attr($id), wp_kses_post($desc));
         }
         echo '</div></div>';
     }

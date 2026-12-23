@@ -26,10 +26,9 @@ $item_class = Common::getItemClass();
                         <a href="<?php echo esc_url($site['url']); ?>"><?php echo esc_html($site['name']); ?></a>
                     </figcaption>
                     <?php if ($site['image'] !== '') : ?>
-                        <a href="<?php echo esc_url($site['url']); ?>">
-                            <img
-                                src="<?php echo esc_url($site['image']); ?>"
-                                alt="<?php echo esc_attr($site['name']); ?>">
+                        <?php // The same link as above, so it's only for the mouse. ?>
+                        <a href="<?php echo esc_url($site['url']); ?>" aria-hidden="true" tabindex="-1">
+                            <img src="<?php echo esc_url($site['image']); ?>" alt="">
                         </a>
                     <?php endif; ?>
                 </figure>
