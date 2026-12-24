@@ -84,5 +84,5 @@ The block has no build step: `blocks/index.js` is plain JavaScript using WordPre
 
 ```
 composer install && composer phpcs
-composer install --no-dev --optimize-autoloader && bin/build-zip.sh
+vendor/bin/plugin-zip.sh # builds build/ms-featured-image.zip from the last commit
 ```
