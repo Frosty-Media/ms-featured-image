@@ -1,0 +1,22 @@
+name: Publish
+
+# Builds the plugin's zip, with its production dependencies, and attaches it to the release. Run it by hand to get the
+# zip as a workflow artifact, without a release.
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Build the zip and attach it to the release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build and publish the zip
+        uses: thefrosty/wp-utilities-dev/actions/publish-plugin@main

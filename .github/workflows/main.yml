@@ -60,26 +60,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: "8.4"
-          coverage: none
-        env:
-          COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Install production Composer dependencies
-        run: composer update --no-dev --optimize-autoloader --no-interaction
-
       - name: Check block script syntax
         run: node --check blocks/index.js
 
       - name: Build plugin zip
-        run: bash bin/build-zip.sh
+        id: zip
+        uses: thefrosty/wp-utilities-dev/actions/publish-plugin@main
 
       - name: Verify plugin zip contents
+        env:
+          ZIP: ${{ steps.zip.outputs.file }}
         run: |
-          unzip -l ms-featured-image.zip > zip-contents.txt
+          unzip -l "$ZIP" > zip-contents.txt
           for file in ms-featured-image.php vendor/autoload.php blocks/block.json blocks/index.js blocks/index.asset.php blocks/style.css; do
             grep -q " ms-featured-image/${file}$" zip-contents.txt || { echo "Missing ${file}"; cat zip-contents.txt; exit 1; }
           done

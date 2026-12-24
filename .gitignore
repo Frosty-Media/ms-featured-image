@@ -43,5 +43,5 @@ publish
 phpcs-report.xml
 .phpunit.cache
 
-# Plugin zip from bin/build-zip.sh
-/ms-featured-image.zip
+# Plugin zip from vendor/bin/plugin-zip.sh
+/build/
