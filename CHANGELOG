@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [4.1.3]
+### Updated
+- `RestApi::NAMESPACE` is now `RestApi::ROUTE_NAMESPACE`, because PHP 8.6 deprecates class constants with the old name.
+
 ## [4.1.2]
 ### Fixes
 - Accessibility: each image field on the settings page has a label that names its site, and its Browse and Clear
