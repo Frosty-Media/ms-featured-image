@@ -30,10 +30,10 @@ final class RestApi extends RegisterGetRoute
 
     use AllBlogs;
 
-    public const string NAMESPACE = FeaturedImage::PLUGIN_SLUG . '/v1';
     public const string PARAM_EXCLUDE = 'exclude';
     public const string PARAM_BLOG_ID = 'blog_id';
     public const string PARAM_SIZE = 'size';
+    public const string ROUTE_NAMESPACE = FeaturedImage::PLUGIN_SLUG . '/v1';
     public const array IMAGE_SIZES = ['thumbnail', 'medium', 'large', 'full'];
 
     /**
@@ -61,10 +61,10 @@ final class RestApi extends RegisterGetRoute
         ];
 
         // /ms-featured-image/v1/sites/?exclude=1,2
-        $this->registerRoute(self::NAMESPACE, '/sites', [$this, 'getSites'], $args);
+        $this->registerRoute(self::ROUTE_NAMESPACE, '/sites', [$this, 'getSites'], $args);
         // /ms-featured-image/v1/sites/1,2
         $this->registerRoute(
-            self::NAMESPACE,
+            self::ROUTE_NAMESPACE,
             '/sites/(?P<' . self::PARAM_EXCLUDE . '>[\d,]+)',
             [$this, 'getSites'],
             $args
@@ -84,10 +84,10 @@ final class RestApi extends RegisterGetRoute
         ];
 
         // /ms-featured-image/v1/blog/?blog_id=1
-        $this->registerRoute(self::NAMESPACE, '/blog', [$this, 'getBlog'], $args);
+        $this->registerRoute(self::ROUTE_NAMESPACE, '/blog', [$this, 'getBlog'], $args);
         // /ms-featured-image/v1/blog/1
         $this->registerRoute(
-            self::NAMESPACE,
+            self::ROUTE_NAMESPACE,
             '/blog/(?P<' . self::PARAM_BLOG_ID . '>\d+)',
             [$this, 'getBlog'],
             $args
